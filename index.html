@@ -343,6 +343,129 @@
   .badge-pending { background: var(--warn-bg); color: var(--warn); }
   .badge-closed { background: var(--neutral-bg); color: var(--neutral); }
 
+  /* CRT RESEARCH STYLES */
+  .tm-crt-status-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    padding: 12px 13px;
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 10px;
+  }
+
+  .tm-crt-pill-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
+
+  .tm-crt-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 8px;
+    border-radius: var(--radius-pill);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    border: 1px solid transparent;
+  }
+
+  .tm-crt-pill.shadow {
+    background: var(--surface-tint);
+    color: var(--accent-dark);
+    border-color: #b7e2ce;
+  }
+
+  .tm-crt-pill.hist {
+    background: var(--neutral-bg);
+    color: var(--text-secondary);
+    border-color: #cbd5e1;
+  }
+
+  .tm-crt-pill.isolated {
+    background: var(--warn-bg);
+    color: var(--warn);
+    border-color: #fcd34d;
+  }
+
+  .tm-crt-pill.pair {
+    background: var(--bg-subtle);
+    color: var(--text-primary);
+    border-color: var(--border);
+  }
+
+  .tm-crt-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    padding: 13px 14px;
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 10px;
+  }
+
+  .tm-crt-card.is-hold {
+    border-color: #fcd34d;
+    background: #fffdf7;
+  }
+
+  .tm-crt-model-title {
+    font-size: 13.5px;
+    font-weight: 800;
+    color: var(--text-primary);
+  }
+
+  .tm-crt-submeta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 5px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-secondary);
+  }
+
+  .tm-crt-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 7px;
+    margin-top: 10px;
+    padding: 9px 10px;
+    border-radius: 10px;
+    background: var(--bg-subtle);
+    border: 1px solid #e2e8f0;
+  }
+
+  @media (min-width: 440px) {
+    .tm-crt-stats-grid {
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+  }
+
+  .tm-crt-val-pos {
+    color: var(--bull);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tm-crt-val-neg {
+    color: var(--bear);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tm-crt-disclaimer {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    padding: 11px 12px;
+    margin-top: 10px;
+    font-size: 11px;
+    line-height: 1.45;
+    color: var(--text-secondary);
+  }
+
   .row-between {
     display: flex;
     align-items: center;
@@ -1195,80 +1318,89 @@
 
   <!-- 3. SIGNALS -->
   <section id="view-signals" class="tm-view">
-    <div class="tm-tabs" id="signalsModeTabs">
-      <button class="tm-tab active" data-mode="ACTIVE" onclick="SignalsEngine.setMode('ACTIVE')">Active</button>
-      <button class="tm-tab" data-mode="HISTORY" onclick="SignalsEngine.setMode('HISTORY')">History</button>
+    <div class="tm-tabs" id="signalsCategoryTabs">
+      <button class="tm-tab active" data-cat="TRADEMIND" onclick="CrtResearchEngine.setCategory('TRADEMIND')">TradeMind</button>
+      <button class="tm-tab" data-cat="CRT_RESEARCH" onclick="CrtResearchEngine.setCategory('CRT_RESEARCH')">CRT Research</button>
     </div>
 
-    <div class="tm-chip-strip" id="signalsSymbolStrip">
-      <button class="tm-chip active" data-val="ALL" onclick="SignalsEngine.setSymbol('ALL')">All</button>
-      <button class="tm-chip" data-val="XAUUSD" onclick="SignalsEngine.setSymbol('XAUUSD')">XAUUSD</button>
-      <button class="tm-chip" data-val="XAGUSD" onclick="SignalsEngine.setSymbol('XAGUSD')">XAGUSD</button>
-      <button class="tm-chip" data-val="EURUSD" onclick="SignalsEngine.setSymbol('EURUSD')">EURUSD</button>
+    <div id="crtTradeMindSubView">
+      <div class="tm-tabs" id="signalsModeTabs">
+        <button class="tm-tab active" data-mode="ACTIVE" onclick="SignalsEngine.setMode('ACTIVE')">Active</button>
+        <button class="tm-tab" data-mode="HISTORY" onclick="SignalsEngine.setMode('HISTORY')">History</button>
+      </div>
+
+      <div class="tm-chip-strip" id="signalsSymbolStrip">
+        <button class="tm-chip active" data-val="ALL" onclick="SignalsEngine.setSymbol('ALL')">All</button>
+        <button class="tm-chip" data-val="XAUUSD" onclick="SignalsEngine.setSymbol('XAUUSD')">XAUUSD</button>
+        <button class="tm-chip" data-val="XAGUSD" onclick="SignalsEngine.setSymbol('XAGUSD')">XAGUSD</button>
+        <button class="tm-chip" data-val="EURUSD" onclick="SignalsEngine.setSymbol('EURUSD')">EURUSD</button>
+      </div>
+
+      <div class="tm-chip-strip" id="signalsTfStrip">
+        <button class="tm-chip active" data-val="ALL" onclick="SignalsEngine.setTimeframe('ALL')">All TF</button>
+        <button class="tm-chip" data-val="5M" onclick="SignalsEngine.setTimeframe('5M')">5M</button>
+        <button class="tm-chip" data-val="15M" onclick="SignalsEngine.setTimeframe('15M')">15M</button>
+        <button class="tm-chip" data-val="1H" onclick="SignalsEngine.setTimeframe('1H')">1H</button>
+        <button class="tm-chip" data-val="4H" onclick="SignalsEngine.setTimeframe('4H')">4H</button>
+      </div>
+
+      <div id="signalsHistoryDatePanel" class="tm-card" style="display:none;">
+        <div class="row-between" style="margin-bottom:8px;">
+          <span class="tm-metric-label">Signal History Date (PKT)</span>
+          <span id="sigHistSelectedDateBadge" class="tm-badge badge-active">--</span>
+        </div>
+
+        <div class="tm-cal-nav-row">
+          <div class="row-inline">
+            <button class="tm-btn" type="button" onclick="SignalsEngine.shiftHistoryDate(-1)">Prev Day</button>
+            <input id="sigHistDateInput" type="date" class="tm-date-picker-input" onchange="SignalsEngine.setHistoryDate(this.value)" />
+            <button class="tm-btn" type="button" onclick="SignalsEngine.shiftHistoryDate(1)">Next Day</button>
+          </div>
+          <div class="row-inline">
+            <button class="tm-btn" type="button" onclick="SignalsEngine.selectHistoryShortcut('today')">Today</button>
+            <button class="tm-btn" type="button" onclick="SignalsEngine.selectHistoryShortcut('yesterday')">Yesterday</button>
+            <button id="sigHistCalToggleBtn" class="tm-btn" type="button" onclick="SignalsEngine.toggleHistoryCalendar()">Calendar</button>
+          </div>
+        </div>
+
+        <div id="sigHistCalendarBox" style="display:none;margin-bottom:8px;">
+          <div class="tm-cal-nav-row" style="margin-top:4px;">
+            <button class="tm-btn" type="button" onclick="SignalsEngine.shiftHistoryMonth(-1)">Prev Month</button>
+            <span id="sigHistCalMonthLabel" class="tm-cal-month-label">--</span>
+            <button class="tm-btn" type="button" onclick="SignalsEngine.shiftHistoryMonth(1)">Next Month</button>
+          </div>
+          <div class="tm-cal-weekdays">
+            <div class="tm-cal-weekday">Sun</div>
+            <div class="tm-cal-weekday">Mon</div>
+            <div class="tm-cal-weekday">Tue</div>
+            <div class="tm-cal-weekday">Wed</div>
+            <div class="tm-cal-weekday">Thu</div>
+            <div class="tm-cal-weekday">Fri</div>
+            <div class="tm-cal-weekday">Sat</div>
+          </div>
+          <div id="sigHistCalGrid" class="tm-cal-grid"></div>
+        </div>
+
+        <div class="tm-cal-stats-grid">
+          <div class="tm-cal-mini-box">
+            <div class="tm-lvl-key">Completed</div>
+            <div id="sigHistDailyTotal" class="tm-cal-mini-val" style="color:var(--accent-dark);">0</div>
+          </div>
+          <div class="tm-cal-mini-box">
+            <div class="tm-lvl-key">TP Wins</div>
+            <div id="sigHistDailyWins" class="tm-cal-mini-val" style="color:var(--bull);">0</div>
+          </div>
+          <div class="tm-cal-mini-box">
+            <div class="tm-lvl-key">SL Losses</div>
+            <div id="sigHistDailyLosses" class="tm-cal-mini-val" style="color:var(--bear);">0</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="signalsListContainer"></div>
     </div>
 
-    <div class="tm-chip-strip" id="signalsTfStrip">
-      <button class="tm-chip active" data-val="ALL" onclick="SignalsEngine.setTimeframe('ALL')">All TF</button>
-      <button class="tm-chip" data-val="5M" onclick="SignalsEngine.setTimeframe('5M')">5M</button>
-      <button class="tm-chip" data-val="15M" onclick="SignalsEngine.setTimeframe('15M')">15M</button>
-      <button class="tm-chip" data-val="1H" onclick="SignalsEngine.setTimeframe('1H')">1H</button>
-      <button class="tm-chip" data-val="4H" onclick="SignalsEngine.setTimeframe('4H')">4H</button>
-    </div>
-
-    <div id="signalsHistoryDatePanel" class="tm-card" style="display:none;">
-      <div class="row-between" style="margin-bottom:8px;">
-        <span class="tm-metric-label">Signal History Date (PKT)</span>
-        <span id="sigHistSelectedDateBadge" class="tm-badge badge-active">--</span>
-      </div>
-
-      <div class="tm-cal-nav-row">
-        <div class="row-inline">
-          <button class="tm-btn" type="button" onclick="SignalsEngine.shiftHistoryDate(-1)">Prev Day</button>
-          <input id="sigHistDateInput" type="date" class="tm-date-picker-input" onchange="SignalsEngine.setHistoryDate(this.value)" />
-          <button class="tm-btn" type="button" onclick="SignalsEngine.shiftHistoryDate(1)">Next Day</button>
-        </div>
-        <div class="row-inline">
-          <button class="tm-btn" type="button" onclick="SignalsEngine.selectHistoryShortcut('today')">Today</button>
-          <button class="tm-btn" type="button" onclick="SignalsEngine.selectHistoryShortcut('yesterday')">Yesterday</button>
-          <button id="sigHistCalToggleBtn" class="tm-btn" type="button" onclick="SignalsEngine.toggleHistoryCalendar()">Calendar</button>
-        </div>
-      </div>
-
-      <div id="sigHistCalendarBox" style="display:none;margin-bottom:8px;">
-        <div class="tm-cal-nav-row" style="margin-top:4px;">
-          <button class="tm-btn" type="button" onclick="SignalsEngine.shiftHistoryMonth(-1)">Prev Month</button>
-          <span id="sigHistCalMonthLabel" class="tm-cal-month-label">--</span>
-          <button class="tm-btn" type="button" onclick="SignalsEngine.shiftHistoryMonth(1)">Next Month</button>
-        </div>
-        <div class="tm-cal-weekdays">
-          <div class="tm-cal-weekday">Sun</div>
-          <div class="tm-cal-weekday">Mon</div>
-          <div class="tm-cal-weekday">Tue</div>
-          <div class="tm-cal-weekday">Wed</div>
-          <div class="tm-cal-weekday">Thu</div>
-          <div class="tm-cal-weekday">Fri</div>
-          <div class="tm-cal-weekday">Sat</div>
-        </div>
-        <div id="sigHistCalGrid" class="tm-cal-grid"></div>
-      </div>
-
-      <div class="tm-cal-stats-grid">
-        <div class="tm-cal-mini-box">
-          <div class="tm-lvl-key">Completed</div>
-          <div id="sigHistDailyTotal" class="tm-cal-mini-val" style="color:var(--accent-dark);">0</div>
-        </div>
-        <div class="tm-cal-mini-box">
-          <div class="tm-lvl-key">TP Wins</div>
-          <div id="sigHistDailyWins" class="tm-cal-mini-val" style="color:var(--bull);">0</div>
-        </div>
-        <div class="tm-cal-mini-box">
-          <div class="tm-lvl-key">SL Losses</div>
-          <div id="sigHistDailyLosses" class="tm-cal-mini-val" style="color:var(--bear);">0</div>
-        </div>
-      </div>
-    </div>
-
-    <div id="signalsListContainer"></div>
+    <div id="crtResearchSubView" style="display:none;"></div>
   </section>
 
   <!-- 4. LIMIT ORDERS -->
@@ -5529,188 +5661,204 @@ const TvChart = {
       const x2 = this.barIndexToX(tl.idx2, plotW, bars);
       const y2 = this.priceToY(tl.p2, plotH, bounds);
       ctx.strokeStyle = "#0d8a5f";
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 1.6;
       ctx.beginPath();
       ctx.moveTo(x1, y1);
       ctx.lineTo(x2, y2);
       ctx.stroke();
     });
 
-    ctx.fillStyle = "#64748b";
-    ctx.fillText(`${bars[0].timestampPkt}`, 8, h - 8);
-    ctx.fillText(`${lastBar.timestampPkt}`, Math.max(80, plotW - 115), h - 8);
+    if (this.draftTrendStart) {
+      const sx = this.barIndexToX(this.draftTrendStart.idx, plotW, bars);
+      const sy = this.priceToY(this.draftTrendStart.price, plotH, bounds);
+      ctx.fillStyle = "#0d8a5f";
+      ctx.beginPath();
+      ctx.arc(sx, sy, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
 
-    if (this.pointer.inside && this.pointer.x !== null && this.pointer.y !== null) {
-      const px = Math.max(0, Math.min(plotW, this.pointer.x));
-      const py = Math.max(0, Math.min(plotH, this.pointer.y));
+    const labelStep = Math.max(6, Math.ceil(72 / this.candleWidth));
+    for (let i = 0; i < bars.length; i += labelStep) {
+      const lx = this.barIndexToX(i, plotW, bars);
+      if (lx < 16 || lx > plotW - 24) continue;
+      const rawT = String(bars[i].timestampPkt || "");
+      const timeOnly = rawT.includes(" ") ? rawT.split(" ")[1].slice(0, 5) : rawT.slice(0, 10);
+      ctx.fillStyle = "#64748b";
+      ctx.fillText(timeOnly, lx - 14, plotH + 15);
+    }
 
+    if (this.pointer.inside && this.pointer.x !== null && this.pointer.y !== null && this.pointer.x < plotW && this.pointer.y < plotH) {
       ctx.save();
       ctx.setLineDash([4, 4]);
-      ctx.strokeStyle = "#475569";
+      ctx.strokeStyle = "#94a3b8";
+      ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.moveTo(px, 0);
-      ctx.lineTo(px, plotH);
-      ctx.moveTo(0, py);
-      ctx.lineTo(plotW, py);
+      ctx.moveTo(this.pointer.x, 0);
+      ctx.lineTo(this.pointer.x, plotH);
+      ctx.moveTo(0, this.pointer.y);
+      ctx.lineTo(plotW, this.pointer.y);
       ctx.stroke();
       ctx.restore();
 
-      const cursorPrice = this.yToPrice(py, plotH, bounds);
+      const cp = this.yToPrice(this.pointer.y, plotH, bounds);
       ctx.fillStyle = "#0f172a";
-      ctx.fillRect(plotW + 2, py - 9, priceAxisW - 4, 18);
+      ctx.fillRect(plotW + 2, this.pointer.y - 9, priceAxisW - 4, 18);
       ctx.fillStyle = "#ffffff";
-      ctx.fillText(cursorPrice.toFixed(dec), plotW + 6, py + 3.5);
+      ctx.fillText(cp.toFixed(dec), plotW + 6, this.pointer.y + 3.5);
+    }
+  },
 
-      const barIdx = this.xToBarIndex(px, plotW, bars);
-      if (barIdx >= 0 && barIdx < bars.length) {
-        const b = bars[barIdx];
-        const isLast = barIdx === bars.length - 1;
-        const cVal = (isLast && this.visualLastClose !== null) ? this.visualLastClose : b.close;
-        const hVal = isLast ? Math.max(b.high, cVal) : b.high;
-        const lVal = isLast ? Math.min(b.low, cVal) : b.low;
-        document.getElementById("tvOhlcBar").textContent =
-          `O ${b.open.toFixed(dec)}  H ${hVal.toFixed(dec)}  L ${lVal.toFixed(dec)}  C ${cVal.toFixed(dec)}  | PKT: ${b.timestampPkt}`;
+  handleCanvasClick(x, y) {
+    if (!this.bars.length) return;
+    const canvas = document.getElementById("tmTvCanvas");
+    const { plotW, plotH } = this.getPlotMetrics(canvas.clientWidth || 360, this.getCanvasHeight());
+    if (x > plotW || y > plotH) return;
+    const bounds = this.getPriceBounds(this.bars);
+    const price = this.yToPrice(y, plotH, bounds);
+    const idx = this.xToBarIndex(x, plotW, this.bars);
+
+    if (this.tool === "hline") {
+      this.drawings.hlines.push(price);
+      this.savePreferences();
+      this.render();
+    } else if (this.tool === "trendline") {
+      if (!this.draftTrendStart) {
+        this.draftTrendStart = { idx, price };
+        this.render();
+      } else {
+        this.drawings.trendlines.push({
+          idx1: this.draftTrendStart.idx,
+          p1: this.draftTrendStart.price,
+          idx2: idx,
+          p2: price
+        });
+        this.draftTrendStart = null;
+        this.savePreferences();
+        this.render();
       }
     }
   },
 
+  updateCrosshairReadout(x, y) {
+    const ohlcEl = document.getElementById("tvOhlcBar");
+    if (!this.bars.length) return;
+    const canvas = document.getElementById("tmTvCanvas");
+    const { plotW, plotH } = this.getPlotMetrics(canvas.clientWidth || 360, this.getCanvasHeight());
+    if (x < 0 || y < 0 || x > plotW || y > plotH) return;
+    const idx = this.xToBarIndex(x, plotW, this.bars);
+    const bounds = this.getPriceBounds(this.bars);
+    const ptrPrice = this.yToPrice(y, plotH, bounds);
+    const dec = this.decimals();
+    if (idx >= 0 && idx < this.bars.length) {
+      const b = this.bars[idx];
+      ohlcEl.textContent = `${b.timestampPkt} · O:${b.open.toFixed(dec)} H:${b.high.toFixed(dec)} L:${b.low.toFixed(dec)} C:${b.close.toFixed(dec)} · Y:${ptrPrice.toFixed(dec)}`;
+    } else {
+      ohlcEl.textContent = `Price: ${ptrPrice.toFixed(dec)}`;
+    }
+  },
+
   bindEvents() {
-    if (this._eventsBound) return;
-    this._eventsBound = true;
     this.loadSavedPreferences();
+    this.updateMonitoredBanner();
     document.getElementById("tvZoomInfo").textContent = `${Math.round((this.candleWidth / 11) * 100)}%`;
 
+    if (this._eventsBound) return;
+    this._eventsBound = true;
     const canvas = document.getElementById("tmTvCanvas");
-    if (!canvas) return;
 
-    const getPos = (clientX, clientY) => {
-      const r = canvas.getBoundingClientRect();
-      return { x: clientX - r.left, y: clientY - r.top, w: r.width, h: this.getCanvasHeight() };
+    const getCanvasCoords = e => {
+      const rect = canvas.getBoundingClientRect();
+      return { x: e.clientX - rect.left, y: e.clientY - rect.top };
     };
 
-    const getPinchDist = () => {
+    const getTouchDistance = () => {
       const pts = Array.from(this.activePointers.values());
       if (pts.length < 2) return 0;
-      return Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      const dx = pts[0].x - pts[1].x;
+      const dy = pts[0].y - pts[1].y;
+      return Math.hypot(dx, dy);
     };
 
     canvas.addEventListener("pointerdown", e => {
-      if (!this.bars.length) return;
       canvas.setPointerCapture(e.pointerId);
-      const pos = getPos(e.clientX, e.clientY);
-      this.activePointers.set(e.pointerId, pos);
+      const { x, y } = getCanvasCoords(e);
+      this.activePointers.set(e.pointerId, { x, y });
+      this.pointer = { x, y, inside: true };
 
       if (this.activePointers.size >= 2) {
         this.drag.active = false;
-        this.pinch = {
-          active: true,
-          startDist: Math.max(12, getPinchDist()),
-          startCandleWidth: this.candleWidth
-        };
+        this.pinch.active = true;
+        this.pinch.startDist = Math.max(10, getTouchDistance());
+        this.pinch.startCandleWidth = this.candleWidth;
         return;
       }
 
-      const { plotW, plotH } = this.getPlotMetrics(pos.w, pos.h);
-      const bounds = this.getPriceBounds(this.bars);
-
-      if (pos.x > plotW) {
-        this.drag = {
-          active: true,
-          mode: "priceScale",
-          startX: pos.x,
-          startY: pos.y,
-          origOffset: this.rightOffset,
-          origPriceScale: this.priceScaleFactor,
-          origVerticalShift: this.priceVerticalShift || 0,
-          boundsAtStart: bounds,
-          plotHAtStart: plotH
-        };
-        return;
-      }
-
-      if (this.tool === "hline") {
-        const p = this.yToPrice(Math.min(plotH, Math.max(0, pos.y)), plotH, bounds);
-        this.drawings.hlines.push(p);
-        this.savePreferences();
-        this.setTool("crosshair");
-        return;
-      }
-
-      if (this.tool === "trendline") {
-        const idx = Math.max(0, Math.min(this.bars.length - 1, this.xToBarIndex(pos.x, plotW, this.bars)));
-        const p = this.yToPrice(Math.min(plotH, Math.max(0, pos.y)), plotH, bounds);
-        if (!this.draftTrendStart) {
-          this.draftTrendStart = { idx, p };
-          document.getElementById("tvOhlcBar").textContent = "Tap second point to complete trendline";
-        } else {
-          this.drawings.trendlines.push({ idx1: this.draftTrendStart.idx, p1: this.draftTrendStart.p, idx2: idx, p2: p });
-          this.draftTrendStart = null;
-          this.savePreferences();
-          this.setTool("crosshair");
-        }
-        return;
-      }
-
-      this.drag = {
-        active: true,
-        mode: "pan",
-        startX: pos.x,
-        startY: pos.y,
-        origOffset: this.rightOffset,
-        origPriceScale: this.priceScaleFactor,
-        origVerticalShift: this.priceVerticalShift || 0,
-        boundsAtStart: bounds,
-        plotHAtStart: plotH
-      };
+      const { plotW } = this.getPlotMetrics(canvas.clientWidth || 360, this.getCanvasHeight());
+      this.drag.active = true;
+      this.drag.mode = x > plotW ? "priceScale" : "pan";
+      this.drag.startX = x;
+      this.drag.startY = y;
+      this.drag.origOffset = this.rightOffset;
+      this.drag.origPriceScale = this.priceScaleFactor;
+      this.drag.origVerticalShift = this.priceVerticalShift;
+      this.drag.boundsAtStart = this.bars.length ? this.getPriceBounds(this.bars) : null;
+      this.drag.plotHAtStart = this.getPlotMetrics(canvas.clientWidth || 360, this.getCanvasHeight()).plotH;
+      this.updateCrosshairReadout(x, y);
+      this.render();
     });
 
     canvas.addEventListener("pointermove", e => {
-      const pos = getPos(e.clientX, e.clientY);
+      const { x, y } = getCanvasCoords(e);
+      this.pointer = { x, y, inside: true };
       if (this.activePointers.has(e.pointerId)) {
-        this.activePointers.set(e.pointerId, pos);
+        this.activePointers.set(e.pointerId, { x, y });
       }
-      this.pointer = { x: pos.x, y: pos.y, inside: true };
 
       if (this.pinch.active && this.activePointers.size >= 2) {
-        const dist = Math.max(12, getPinchDist());
-        const ratio = dist / this.pinch.startDist;
-        this.candleWidth = Math.min(32, Math.max(4, this.pinch.startCandleWidth * ratio));
+        const dist = Math.max(10, getTouchDistance());
+        const scale = dist / this.pinch.startDist;
+        this.candleWidth = Math.min(32, Math.max(4, this.pinch.startCandleWidth * scale));
         document.getElementById("tvZoomInfo").textContent = `${Math.round((this.candleWidth / 11) * 100)}%`;
         this.render();
         return;
       }
 
       if (this.drag.active) {
-        if (this.drag.mode === "pan") {
-          const dx = pos.x - this.drag.startX;
-          const dy = pos.y - this.drag.startY;
-          this.rightOffset = Math.min(280, Math.max(-220, this.drag.origOffset - dx));
-
-          const startSpan = (this.drag.boundsAtStart && Number.isFinite(this.drag.boundsAtStart.max - this.drag.boundsAtStart.min))
-            ? (this.drag.boundsAtStart.max - this.drag.boundsAtStart.min)
-            : 1;
-          const effPlotH = Math.max(120, this.drag.plotHAtStart || 300);
-          const pricePerPx = startSpan / Math.max(1, effPlotH - 16);
-          this.priceVerticalShift = (this.drag.origVerticalShift || 0) + (dy * pricePerPx);
-        } else if (this.drag.mode === "priceScale") {
-          const dy = pos.y - this.drag.startY;
-          this.priceScaleFactor = Math.min(2.5, Math.max(0.45, this.drag.origPriceScale * (1 - dy * 0.004)));
+        const dx = x - this.drag.startX;
+        const dy = y - this.drag.startY;
+        if (this.drag.mode === "priceScale") {
+          const factor = Math.exp(-dy * 0.008);
+          this.priceScaleFactor = Math.min(2.5, Math.max(0.45, this.drag.origPriceScale * factor));
+        } else {
+          this.rightOffset = Math.min(280, Math.max(-220, this.drag.origOffset + dx));
+          if (this.drag.boundsAtStart) {
+            const span = this.drag.boundsAtStart.max - this.drag.boundsAtStart.min;
+            const usableH = Math.max(20, this.drag.plotHAtStart - 16);
+            const priceDelta = (dy / usableH) * span;
+            this.priceVerticalShift = this.drag.origVerticalShift + priceDelta;
+          }
         }
+        this.render();
       }
-      this.render();
+      this.updateCrosshairReadout(x, y);
     });
 
     const releasePointer = e => {
-      if (this.activePointers.has(e.pointerId)) {
-        this.activePointers.delete(e.pointerId);
-      }
-      if (this.activePointers.size < 2) {
+      const { x, y } = getCanvasCoords(e);
+      const moved = Math.hypot(x - this.drag.startX, y - this.drag.startY);
+      this.activePointers.delete(e.pointerId);
+
+      if (this.pinch.active && this.activePointers.size < 2) {
         this.pinch.active = false;
-      }
-      if (this.activePointers.size === 0 && this.drag.active) {
-        this.drag.active = false;
-        this.drag.mode = null;
         this.savePreferences();
+      }
+      if (this.drag.active) {
+        this.drag.active = false;
+        if (moved < 5 && this.activePointers.size === 0) {
+          this.handleCanvasClick(x, y);
+        } else {
+          this.savePreferences();
+        }
       }
     };
 
@@ -5725,8 +5873,14 @@ const TvChart = {
 
     canvas.addEventListener("wheel", e => {
       e.preventDefault();
-      this.zoomStep(e.deltaY < 0 ? 1.12 : 0.89);
+      this.zoomStep(e.deltaY < 0 ? 1.15 : 0.87);
     }, { passive: false });
+
+    window.addEventListener("resize", () => {
+      if (document.getElementById("view-charts").classList.contains("active")) {
+        this.render();
+      }
+    });
   }
 };
 
@@ -5754,7 +5908,9 @@ const SignalsEngine = {
     this.mode = mode;
     document.querySelectorAll("#signalsModeTabs .tm-tab").forEach(t => t.classList.toggle("active", t.dataset.mode === mode));
     const histPanel = document.getElementById("signalsHistoryDatePanel");
-    if (histPanel) histPanel.style.display = mode === "HISTORY" ? "block" : "none";
+    if (histPanel) {
+      histPanel.style.display = mode === "HISTORY" ? "block" : "none";
+    }
     this.render();
   },
 
@@ -5812,13 +5968,15 @@ const SignalsEngine = {
       if (this.tfFilter !== "ALL" && s.tf !== this.tfFilter) return false;
       const cls = CalendarHistoryEngine.classifyOutcome(s);
       if (cls !== "TP WIN" && cls !== "SL LOSS") return false;
-      return toPktDateKey(s.completedRaw || s.completedPkt) === targetIso;
+      const completedKey = toPktDateKey(s.completedRaw || s.completedPkt);
+      return completedKey === targetIso;
     });
   },
 
   renderHistoryControlsAndCalendar() {
     this.ensureHistoryDateInit();
     const selectedDate = this.historyDateIso;
+
     const badge = document.getElementById("sigHistSelectedDateBadge");
     if (badge) badge.textContent = CalendarHistoryEngine.formatDisplayDate(selectedDate);
 
@@ -5844,7 +6002,7 @@ const SignalsEngine = {
     const totalEl = document.getElementById("sigHistDailyTotal");
     const winsEl = document.getElementById("sigHistDailyWins");
     const lossesEl = document.getElementById("sigHistDailyLosses");
-    if (totalEl) totalEl.textContent = String(wins + losses);
+    if (totalEl) totalEl.textContent = String(dayList.length);
     if (winsEl) winsEl.textContent = String(wins);
     if (lossesEl) lossesEl.textContent = String(losses);
 
@@ -5858,7 +6016,7 @@ const SignalsEngine = {
     const todayIso = getPktDatePartsFromMs(Date.now()).iso;
     monthLabel.textContent = CalendarHistoryEngine.getMonthTitle(year, month);
 
-    const filteredCompleted = (TradeMindState.historySignals || []).filter(s => {
+    const filteredAllCompleted = (TradeMindState.historySignals || []).filter(s => {
       if (!s || isExcludedOneMinuteTf(s.tf)) return false;
       if (this.symbolFilter !== "ALL" && s.symbol !== this.symbolFilter) return false;
       if (this.tfFilter !== "ALL" && s.tf !== this.tfFilter) return false;
@@ -5867,18 +6025,18 @@ const SignalsEngine = {
     });
 
     const byDate = new Map();
-    filteredCompleted.forEach(s => {
-      const k = toPktDateKey(s.completedRaw || s.completedPkt);
-      if (!k) return;
-      if (!byDate.has(k)) byDate.set(k, { w: 0, l: 0 });
-      const entry = byDate.get(k);
+    filteredAllCompleted.forEach(s => {
+      const key = toPktDateKey(s.completedRaw || s.completedPkt);
+      if (!key) return;
+      if (!byDate.has(key)) byDate.set(key, { w: 0, l: 0 });
+      const entry = byDate.get(key);
       if (CalendarHistoryEngine.classifyOutcome(s) === "TP WIN") entry.w += 1;
       else entry.l += 1;
     });
 
     const cells = CalendarHistoryEngine.buildMonthCells(year, month);
     gridEl.innerHTML = cells.map(cell => {
-      const st = byDate.get(cell.iso) || { w: 0, l: 0 };
+      const counts = byDate.get(cell.iso) || { w: 0, l: 0 };
       const isToday = cell.iso === todayIso;
       const isSelected = cell.iso === selectedDate;
       return `
@@ -5887,8 +6045,8 @@ const SignalsEngine = {
                 onclick="SignalsEngine.setHistoryDate('${cell.iso}')">
           <span>${cell.day}</span>
           <span class="tm-cal-dots">
-            ${st.w > 0 ? `<span class="tm-cal-pill win">${st.w}W</span>` : ""}
-            ${st.l > 0 ? `<span class="tm-cal-pill loss">${st.l}L</span>` : ""}
+            ${counts.w > 0 ? `<span class="tm-cal-pill win">${counts.w}W</span>` : ""}
+            ${counts.l > 0 ? `<span class="tm-cal-pill loss">${counts.l}L</span>` : ""}
           </span>
         </button>
       `;
@@ -5896,92 +6054,119 @@ const SignalsEngine = {
   },
 
   render() {
-    if (this.mode === "HISTORY") {
-      this.renderHistoryControlsAndCalendar();
+    const histPanel = document.getElementById("signalsHistoryDatePanel");
+    if (histPanel) {
+      histPanel.style.display = this.mode === "HISTORY" ? "block" : "none";
     }
 
-    const source = this.mode === "ACTIVE"
-      ? TradeMindState.activeSignals
-      : (this.mode === "HISTORY" ? this.getFilteredHistoryForSelectedDate() : TradeMindState.historySignals);
-    const filtered = (source || []).filter(s => {
-      if (!s || isExcludedOneMinuteTf(s.tf)) return false;
-      if (this.symbolFilter !== "ALL" && s.symbol !== this.symbolFilter) return false;
-      if (this.tfFilter !== "ALL" && s.tf !== this.tfFilter) return false;
-      return true;
-    });
+    let list = [];
+    if (this.mode === "ACTIVE") {
+      list = (TradeMindState.activeSignals || []).filter(s => {
+        if (!s || isExcludedOneMinuteTf(s.tf)) return false;
+        if (this.symbolFilter !== "ALL" && s.symbol !== this.symbolFilter) return false;
+        if (this.tfFilter !== "ALL" && s.tf !== this.tfFilter) return false;
+        return true;
+      });
+    } else {
+      this.renderHistoryControlsAndCalendar();
+      list = this.getFilteredHistoryForSelectedDate();
+    }
 
     const container = document.getElementById("signalsListContainer");
-    if (!filtered.length) {
+    if (!list.length) {
       if (!TradeMindState.backendOnline) {
         container.innerHTML = TradeMindState.authRequired
           ? `<div class="tm-empty">Device authentication required (401). Pair device in Settings to view signals.</div>`
-          : `<div class="tm-empty">Backend offline. Signals data unavailable.</div>`;
+          : `<div class="tm-empty">Backend offline. Signals unavailable.</div>`;
       } else if (this.mode === "HISTORY") {
         container.innerHTML = `<div class="tm-empty">No completed signals on ${escapeHtml(CalendarHistoryEngine.formatDisplayDate(this.historyDateIso))} for current filters.</div>`;
       } else {
-        container.innerHTML = `<div class="tm-empty">No ${this.mode.toLowerCase()} signals match the current filter.</div>`;
+        container.innerHTML = `<div class="tm-empty">No active signals match the current filter.</div>`;
       }
       return;
     }
 
-    container.innerHTML = filtered.map(renderSignalCard).join("");
+    container.innerHTML = list.map(renderSignalCard).join("");
   },
 
   openDetail(id) {
-    const all = [...TradeMindState.activeSignals, ...TradeMindState.historySignals];
+    const all = [...(TradeMindState.activeSignals || []), ...(TradeMindState.historySignals || [])];
     const s = all.find(item => String(item.id) === String(id));
     if (!s) return;
-
     const isBuy = s.direction.includes("BUY") || s.direction === "LONG";
-    const createdDisplay = s.createdRaw ? formatPktDateTime(s.createdRaw) : s.pktTime;
-    const completedDisplay = s.completedRaw ? formatPktDateTime(s.completedRaw) : null;
     const isActive = isSignalActiveStatus(s);
+    const liveNum = isActive ? getLiveMarketPriceForSymbol(s.symbol) : null;
+    const liveDisplay = liveNum !== null ? formatPriceValue(liveNum, s.symbol) : "--";
+    const isMonitored = typeof TvChart !== "undefined" &&
+      TvChart.monitoredTrade &&
+      String(TvChart.monitoredTrade.id) === String(s.id);
     const q = evaluateSignalQuality(s);
+
+    const createdDisplay = s.createdRaw ? formatPktDateTime(s.createdRaw) : s.pktTime;
+    const completedDisplay = s.completedRaw ? formatPktDateTime(s.completedRaw) : "--";
 
     document.getElementById("tmDetailPanel").innerHTML = `
       <div class="row-between" style="margin-bottom:10px;">
         <div class="row-inline">
-          <strong style="font-size:15px;">${escapeHtml(s.symbol)} · ${escapeHtml(s.tf)}</strong>
+          <strong style="font-size:15px;">${escapeHtml(s.symbol)}</strong>
           <span class="tm-badge ${isBuy ? "badge-buy" : "badge-sell"}">${escapeHtml(s.direction)}</span>
+          <span class="tm-badge badge-closed">${escapeHtml(s.tf)}</span>
         </div>
-        <button class="tm-btn" onclick="SignalsEngine.closeDetail()">Close</button>
+        <span class="tm-badge ${badgeClass(s.status)}">${escapeHtml(s.status)}</span>
       </div>
-      <div style="font-size:12px;color:var(--text-secondary);margin-bottom:8px;">
-        Status: <strong>${escapeHtml(s.status)}</strong> · Strategy: <strong>${escapeHtml(s.strategy)}</strong>
-      </div>
-      <div class="tm-meta-box" style="margin-bottom:8px;">
-        <div class="tm-meta-line"><span class="tm-meta-lbl">Created:</span><span class="tm-meta-val">${escapeHtml(createdDisplay)}</span></div>
-        ${completedDisplay ? `<div class="tm-meta-line"><span class="tm-meta-lbl">Completed:</span><span class="tm-meta-val">${escapeHtml(completedDisplay)}</span></div>` : ""}
-      </div>
+
       <div class="tm-levels-grid">
         <div><div class="tm-lvl-key">Entry</div><div class="tm-lvl-val">${escapeHtml(s.entry)}</div></div>
         <div><div class="tm-lvl-key">SL</div><div class="tm-lvl-val" style="color:var(--bear);">${escapeHtml(s.sl)}</div></div>
         <div><div class="tm-lvl-key">TP</div><div class="tm-lvl-val" style="color:var(--bull);">${escapeHtml(s.tp)}</div></div>
         <div><div class="tm-lvl-key">R:R</div><div class="tm-lvl-val" style="color:var(--accent-dark);">${escapeHtml(s.rr)}</div></div>
       </div>
+
+      <div class="tm-meta-box" style="margin-top:10px;">
+        ${isActive ? `
+          <div class="tm-meta-line"><span class="tm-meta-lbl">Live Price:</span><span class="tm-meta-val" style="color:var(--accent-dark);">${escapeHtml(liveDisplay)}</span></div>
+        ` : ""}
+        <div class="tm-meta-line"><span class="tm-meta-lbl">Signal Type:</span><span class="tm-meta-val">${escapeHtml(s.signalType)}</span></div>
+        <div class="tm-meta-line"><span class="tm-meta-lbl">Strategy:</span><span class="tm-meta-val">${escapeHtml(s.strategy)}</span></div>
+        <div class="tm-meta-line"><span class="tm-meta-lbl">Created (PKT):</span><span class="tm-meta-val">${escapeHtml(createdDisplay)}</span></div>
+        <div class="tm-meta-line"><span class="tm-meta-lbl">Completed (PKT):</span><span class="tm-meta-val">${escapeHtml(completedDisplay)}</span></div>
+        <div class="tm-meta-line"><span class="tm-meta-lbl">Execution:</span><span class="tm-meta-val">Manual Only</span></div>
+      </div>
+
       <div class="tm-meta-box" style="margin-top:10px;">
         <div class="row-between">
-          <span class="tm-metric-label">Signal Quality Checklist</span>
-          <span class="tm-badge badge-active">${escapeHtml(q.scoreText)}</span>
+          <span class="tm-meta-lbl">Signal Quality Checklist</span>
+          <span class="tm-meta-val">${escapeHtml(q.scoreText)}</span>
         </div>
         <div class="tm-qual-list">
           ${q.available.map(item => `
-            <div><strong style="color:var(--bull);">Passed:</strong> ${escapeHtml(item.label)}${item.detail ? ` (${escapeHtml(item.detail)})` : ""}</div>
+            <div class="row-between">
+              <span>${escapeHtml(item.label)}${item.detail ? ` (${escapeHtml(item.detail)})` : ""}</span>
+              <span class="tm-badge badge-active">Passed</span>
+            </div>
           `).join("")}
           ${q.missing.map(item => `
-            <div><strong style="color:${item.status === "Pending" ? "var(--warn)" : "var(--text-muted)"};">${escapeHtml(item.status)}:</strong> ${escapeHtml(item.label)}${item.detail ? ` (${escapeHtml(item.detail)})` : ""}</div>
+            <div class="row-between">
+              <span>${escapeHtml(item.label)}${item.detail ? ` — ${escapeHtml(item.detail)}` : ""}</span>
+              <span class="tm-badge ${item.status === "Data N/A" ? "badge-closed" : "badge-pending"}">${escapeHtml(item.status)}</span>
+            </div>
           `).join("")}
         </div>
       </div>
+
       <div class="row-inline" style="margin-top:14px;">
         ${isActive ? `
-          <button class="tm-btn-primary" style="flex:1;" onclick="SignalsEngine.closeDetail(); TvChart.monitorSignal('${escapeHtml(s.id)}');">
-            Monitor Trade on Chart
+          <button class="tm-btn-primary" style="flex:1;" type="button"
+                  onclick="TvChart.monitorSignal('${escapeHtml(s.id)}'); SignalsEngine.closeDetail();">
+            ${isMonitored ? "Monitoring on Chart" : "Monitor Trade on Chart"}
           </button>
-        ` : ""}
-        <button class="tm-btn" style="padding:10px 14px;" onclick="SignalsEngine.closeDetail(); TvChart.openPair('${escapeHtml(s.symbol)}');">
-          Open Chart
-        </button>
+        ` : `
+          <button class="tm-btn-primary" style="flex:1;" type="button"
+                  onclick="TvChart.openPair('${escapeHtml(s.symbol)}'); SignalsEngine.closeDetail();">
+            Open Chart
+          </button>
+        `}
+        <button class="tm-btn" style="padding:10px 14px;" type="button" onclick="SignalsEngine.closeDetail()">Close</button>
       </div>
     `;
     document.getElementById("tmDetailSheet").classList.add("open");
@@ -5989,6 +6174,188 @@ const SignalsEngine = {
 
   closeDetail() {
     document.getElementById("tmDetailSheet").classList.remove("open");
+  }
+};
+
+/* CRT RESEARCH ENGINE (ISOLATED HISTORICAL RESEARCH — NOT CONNECTED TO LIVE ENGINE) */
+const CrtResearchEngine = {
+  category: "TRADEMIND",
+  models: [
+    {
+      id: "d1-h1",
+      modelName: "Daily D1 → H1",
+      timeframeCombo: "D1 → H1",
+      symbol: "EURUSD",
+      management: "A_ORIGINAL_SL",
+      period: "2024–2025",
+      trades: "332",
+      winRate: "33.13%",
+      grossR: "+1.3064R",
+      netR: "-5.3336R",
+      netPositive: false,
+      statusLabel: "HOLD"
+    },
+    {
+      id: "d1-m15",
+      modelName: "Daily D1 → M15",
+      timeframeCombo: "D1 → M15",
+      symbol: "EURUSD",
+      management: "A_ORIGINAL_SL",
+      period: "2024–2025",
+      trades: "402",
+      winRate: "26.12%",
+      grossR: "+135.2338R",
+      netR: "+127.1938R",
+      netPositive: true,
+      statusLabel: "RESEARCH"
+    },
+    {
+      id: "h1-m5",
+      modelName: "H1 → M5",
+      timeframeCombo: "H1 → M5",
+      symbol: "EURUSD",
+      management: "A_ORIGINAL_SL",
+      period: "2024–2025",
+      trades: "6,567",
+      winRate: "31.64%",
+      grossR: "+168.5625R",
+      netR: "+37.2225R",
+      netPositive: true,
+      statusLabel: "RESEARCH"
+    },
+    {
+      id: "h4-m15",
+      modelName: "H4 → M15",
+      timeframeCombo: "H4 → M15",
+      symbol: "EURUSD",
+      management: "A_ORIGINAL_SL",
+      period: "2024–2025",
+      trades: "1,800",
+      winRate: "31.46%",
+      grossR: "+139.5252R",
+      netR: "+103.5252R",
+      netPositive: true,
+      statusLabel: "RESEARCH"
+    },
+    {
+      id: "h4-m5",
+      modelName: "H4 → M5",
+      timeframeCombo: "H4 → M5",
+      symbol: "EURUSD",
+      management: "A_ORIGINAL_SL",
+      period: "2024–2025",
+      trades: "2,056",
+      winRate: "25.16%",
+      grossR: "+218.2782R",
+      netR: "+177.1581R",
+      netPositive: true,
+      statusLabel: "RESEARCH"
+    },
+    {
+      id: "m15-m5",
+      modelName: "M15 → M5",
+      timeframeCombo: "M15 → M5",
+      symbol: "EURUSD",
+      management: "A_ORIGINAL_SL",
+      period: "2024–2025",
+      trades: "15,208",
+      winRate: "37.45%",
+      grossR: "+546.9179R",
+      netR: "+242.7579R",
+      netPositive: true,
+      statusLabel: "RESEARCH"
+    }
+  ],
+
+  setCategory(cat) {
+    this.category = cat === "CRT_RESEARCH" ? "CRT_RESEARCH" : "TRADEMIND";
+    document.querySelectorAll("#signalsCategoryTabs .tm-tab").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.cat === this.category);
+    });
+    const tmSub = document.getElementById("crtTradeMindSubView");
+    const crtSub = document.getElementById("crtResearchSubView");
+    if (tmSub) tmSub.style.display = this.category === "TRADEMIND" ? "block" : "none";
+    if (crtSub) crtSub.style.display = this.category === "CRT_RESEARCH" ? "block" : "none";
+
+    if (this.category === "CRT_RESEARCH") {
+      this.render();
+    } else if (typeof SignalsEngine !== "undefined") {
+      SignalsEngine.render();
+    }
+  },
+
+  renderModelCard(m) {
+    const isHold = m.statusLabel === "HOLD";
+    return `
+      <div class="tm-crt-card ${isHold ? "is-hold" : ""}">
+        <div class="row-between">
+          <div class="tm-crt-model-title">${escapeHtml(m.modelName)}</div>
+          <span class="tm-badge ${isHold ? "badge-pending" : "badge-active"}">${escapeHtml(m.statusLabel)}</span>
+        </div>
+        <div class="tm-crt-submeta">
+          <span>${escapeHtml(m.symbol)}</span>
+          <span>·</span>
+          <span>${escapeHtml(m.management)}</span>
+          <span>·</span>
+          <span>${escapeHtml(m.timeframeCombo)}</span>
+          <span>·</span>
+          <span>${escapeHtml(m.period)}</span>
+        </div>
+        <div class="tm-crt-stats-grid">
+          <div>
+            <div class="tm-lvl-key">Trades</div>
+            <div class="tm-lvl-val">${escapeHtml(m.trades)}</div>
+          </div>
+          <div>
+            <div class="tm-lvl-key">Win Rate</div>
+            <div class="tm-lvl-val">${escapeHtml(m.winRate)}</div>
+          </div>
+          <div>
+            <div class="tm-lvl-key">Gross R</div>
+            <div class="tm-lvl-val tm-crt-val-pos">${escapeHtml(m.grossR)}</div>
+          </div>
+          <div>
+            <div class="tm-lvl-key">Net R (0.02R)</div>
+            <div class="tm-lvl-val ${m.netPositive ? "tm-crt-val-pos" : "tm-crt-val-neg"}">${escapeHtml(m.netR)}</div>
+          </div>
+        </div>
+        <div class="tm-card-foot">
+          <span>Cost Basis: -0.02R / trade</span>
+          <span>Status: <strong>${escapeHtml(m.statusLabel)}</strong></span>
+        </div>
+      </div>
+    `;
+  },
+
+  render() {
+    const container = document.getElementById("crtResearchSubView");
+    if (!container) return;
+
+    container.innerHTML = `
+      <div class="tm-crt-status-card">
+        <div class="row-between">
+          <span class="tm-metric-label">CRT Research Lab</span>
+          <span class="tm-sec-meta">Backtest period: 2024–2025</span>
+        </div>
+        <div class="tm-crt-pill-row">
+          <span class="tm-crt-pill shadow">SHADOW MODE</span>
+          <span class="tm-crt-pill hist">HISTORICAL RESEARCH</span>
+          <span class="tm-crt-pill isolated">NOT CONNECTED TO LIVE ENGINE</span>
+          <span class="tm-crt-pill pair">EURUSD</span>
+        </div>
+      </div>
+
+      <div class="tm-sec-header">
+        <span class="tm-sec-title">Historical Models (A_ORIGINAL_SL)</span>
+        <span class="tm-sec-meta">6 Models · EURUSD · 2024–2025</span>
+      </div>
+
+      ${this.models.map(m => this.renderModelCard(m)).join("")}
+
+      <div class="tm-crt-disclaimer">
+        These are historical in-sample backtest results for 2024–2025. Net R includes the tested hypothetical 0.02R cost deduction. Historical results do not guarantee future performance. CRT Research is not connected to the live signal engine or broker execution.
+      </div>
+    `;
   }
 };
 
@@ -7163,7 +7530,11 @@ const TradeMindRouter = {
       TvChart.render();
       TvChart.loadCandles(false, false);
     } else if (viewId === "signals") {
-      SignalsEngine.render();
+      if (typeof CrtResearchEngine !== "undefined" && CrtResearchEngine.category === "CRT_RESEARCH") {
+        CrtResearchEngine.render();
+      } else {
+        SignalsEngine.render();
+      }
     } else if (viewId === "limits") {
       LimitsEngine.render();
     } else if (viewId === "performance") {
