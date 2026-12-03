@@ -4182,7 +4182,8 @@ const ReportsExportEngine = {
   },
 
   render() {
-    const sigRows = this.filterByPeriod(TradeMindState.historySignals, s => s.completedRaw || s.completedPkt);
+    const sigRows = this.filterByPeriod(TradeMindState.historySignals, s => s.completedRaw || s.completedPkt)
+      .filter(s => ["TP WIN", "SL LOSS"].includes(CalendarHistoryEngine.classifyOutcome(s)));
     const limRows = this.filterByPeriod(TradeMindState.historyLimits, o => o.completedRaw || o.expiredRaw || o.activatedRaw);
 
     const tpCnt = sigRows.filter(s => CalendarHistoryEngine.classifyOutcome(s) === "TP WIN").length;
@@ -4835,15 +4836,18 @@ const HomeEngine = {
   render() {
     document.getElementById("tmPktClock").textContent = getPktClock();
 
-    const perf = TradeMindState.performance;
-    const activeCount = TradeMindState.backendOnline ? TradeMindState.activeSignals.length : "--";
+    const homeHistory = (TradeMindState.historySignals || []).filter(s =>
+      !isUnsupportedCrtTimeframe(s.tf) &&
+      ["TP WIN", "SL LOSS"].includes(CalendarHistoryEngine.classifyOutcome(s))
+    );
+    const homeWins = homeHistory.filter(s => CalendarHistoryEngine.classifyOutcome(s) === "TP WIN").length;
+    const homeActive = (TradeMindState.activeSignals || []).filter(s => !isUnsupportedCrtTimeframe(s.tf));
+    const activeCount = TradeMindState.backendOnline ? homeActive.length : "--";
     const pendingCount = TradeMindState.backendOnline ? TradeMindState.pendingLimits.length : "--";
-    const winRateText = perf && perf.win_rate !== undefined && perf.win_rate !== null
-      ? (typeof perf.win_rate === "number" ? `${perf.win_rate}%` : String(perf.win_rate))
-      : "--";
-    const closedTotalText = perf && perf.closed !== undefined && perf.total !== undefined
-      ? `${perf.closed} / ${perf.total}`
-      : "--";
+    const winRateText = homeHistory.length
+      ? `${Math.round((homeWins / homeHistory.length) * 100)}%`
+      : "0%";
+    const closedTotalText = `${homeHistory.length} / ${homeHistory.length + homeActive.length}`;
 
     document.getElementById("homeActiveSignals").textContent = String(activeCount);
     document.getElementById("homePendingLimits").textContent = String(pendingCount);
@@ -7168,7 +7172,10 @@ const CalendarHistoryEngine = {
     }).format(new Date(Date.UTC(year, monthIdx, 1)));
 
     const dayStats = new Map();
-    const completedSignals = (TradeMindState.historySignals || []).filter(s => !isUnsupportedCrtTimeframe(s.tf));
+    const completedSignals = (TradeMindState.historySignals || []).filter(s =>
+      !isUnsupportedCrtTimeframe(s.tf) &&
+      ["TP WIN", "SL LOSS"].includes(this.classifyOutcome(s))
+    );
     completedSignals.forEach(s => {
       const key = this.getSignalCompletedDateKey(s);
       if (!key) return;
@@ -7442,7 +7449,8 @@ const PerformanceEngine = {
     }
 
     const filteredHist = (TradeMindState.historySignals || [])
-      .filter(s => !isUnsupportedCrtTimeframe(s.tf));
+      .filter(s => !isUnsupportedCrtTimeframe(s.tf))
+      .filter(s => ["TP WIN", "SL LOSS"].includes(CalendarHistoryEngine.classifyOutcome(s)));
     const activeCrt = (TradeMindState.activeSignals || [])
       .filter(s => !isUnsupportedCrtTimeframe(s.tf));
     const wins = filteredHist.filter(s =>
@@ -8031,8 +8039,11 @@ const TradeMindApp = {
         captureErr(err);
       }
 
-      const crtClosed = TradeMindState.historySignals || [];
-      const crtActive = TradeMindState.activeSignals || [];
+      const crtClosed = (TradeMindState.historySignals || []).filter(s =>
+        !isUnsupportedCrtTimeframe(s.tf) &&
+        ["TP WIN", "SL LOSS"].includes(CalendarHistoryEngine.classifyOutcome(s))
+      );
+      const crtActive = (TradeMindState.activeSignals || []).filter(s => !isUnsupportedCrtTimeframe(s.tf));
       const crtWins = crtClosed.filter(
         s => CalendarHistoryEngine.classifyOutcome(s) === "TP WIN"
       ).length;
@@ -8045,9 +8056,9 @@ const TradeMindApp = {
         wins: crtWins,
         losses: crtLosses,
         active: crtActive.length,
-        closed: crtClosed.length,
-        win_rate: crtClosed.length
-          ? Number(((crtWins / crtClosed.length) * 100).toFixed(2))
+        closed: crtWins + crtLosses,
+        win_rate: (crtWins + crtLosses)
+          ? Number(((crtWins / (crtWins + crtLosses)) * 100).toFixed(2))
           : 0,
         source: "CRT"
       };
