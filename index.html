@@ -2061,7 +2061,7 @@ function getCrtSignalPayload(rec) {
   return rec;
 }
 
-function isCrtSignalRecord(rec) {
+function isCrtSignalRecord(rec, fromCrtEndpoint = false) {
   if (!rec || typeof rec !== "object") return false;
   const sig = getCrtSignalPayload(rec);
   const explicitFlag = rec.is_crt ?? sig.is_crt ?? rec.crt ?? sig.crt ?? null;
@@ -2079,6 +2079,16 @@ function isCrtSignalRecord(rec) {
     rec.pattern, sig.pattern,
     rec.notes, sig.notes
   ].filter(Boolean).join(" ").toUpperCase();
+
+  if (
+    haystack.includes("SUPPLY/DEMAND") ||
+    haystack.includes("SUPPLY DEMAND") ||
+    haystack.includes("SUPPLY & DEMAND")
+  ) {
+    return false;
+  }
+
+  if (fromCrtEndpoint) return true;
 
   if (haystack.includes("CRT") || haystack.includes("CANDLE RANGE")) {
     return true;
@@ -7896,7 +7906,7 @@ const TradeMindApp = {
           (Array.isArray(res.signals) ? res.signals :
           (Array.isArray(res.data) ? res.data : []));
         TradeMindState.activeSignals = rows
-          .filter(r => isCrtSignalRecord(r))
+          .filter(r => isCrtSignalRecord(r, true))
           .map(r => normalizeSignalRecord(r, "ACTIVE"))
           .filter(s => !isUnsupportedCrtTimeframe(s.tf) && isSignalActiveStatus(s));
         activeUpdated = true;
@@ -7911,7 +7921,7 @@ const TradeMindApp = {
           (Array.isArray(histRes.history) ? histRes.history :
           (Array.isArray(histRes.data) ? histRes.data : [])));
         TradeMindState.historySignals = histRows
-          .filter(r => isCrtSignalRecord(r))
+          .filter(r => isCrtSignalRecord(r, true))
           .map(r => normalizeSignalRecord(r, "CLOSED"))
           .filter(s => !isUnsupportedCrtTimeframe(s.tf) && !isSignalActiveStatus(s));
         historyUpdated = true;
@@ -8008,7 +8018,7 @@ const TradeMindApp = {
         const actRes = await TradeMindApi.getActiveSignals();
         const rawAct = Array.isArray(actRes) ? actRes : (Array.isArray(actRes.signals) ? actRes.signals : (Array.isArray(actRes.data) ? actRes.data : []));
         TradeMindState.activeSignals = rawAct
-          .filter(r => isCrtSignalRecord(r))
+          .filter(r => isCrtSignalRecord(r, true))
           .map(r => normalizeSignalRecord(r, "ACTIVE"))
           .filter(s => !isUnsupportedCrtTimeframe(s.tf) && isSignalActiveStatus(s));
         anySucceeded = true;
@@ -8020,7 +8030,7 @@ const TradeMindApp = {
         const histRes = await TradeMindApi.getSignalHistory();
         const rawHist = Array.isArray(histRes) ? histRes : (Array.isArray(histRes.signals) ? histRes.signals : (Array.isArray(histRes.history) ? histRes.history : (Array.isArray(histRes.data) ? histRes.data : [])));
         TradeMindState.historySignals = rawHist
-          .filter(r => isCrtSignalRecord(r))
+          .filter(r => isCrtSignalRecord(r, true))
           .map(r => normalizeSignalRecord(r, "CLOSED"))
           .filter(s => !isUnsupportedCrtTimeframe(s.tf) && !isSignalActiveStatus(s));
         anySucceeded = true;
