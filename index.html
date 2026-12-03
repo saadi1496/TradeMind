@@ -4944,7 +4944,7 @@ const TvChart = {
     const found = (TradeMindState.activeSignals || []).find(s => String(s.id) === String(signalId));
     if (!found) return;
     const isBuy = String(found.direction || "").toUpperCase().includes("BUY") || String(found.direction || "").toUpperCase() === "LONG";
-    const tp1Num = Number.isFinite(found.tp1Num) ? found.tp1Num : found.tpNum;
+    const tp1Num = Number.isFinite(found.tp1Num) ? found.tp1Num : null;
     const tp2Num = Number.isFinite(found.tp2Num)
       ? found.tp2Num
       : extractNumericLevel(null, found.entryNum, isBuy, tp1Num, 2);
@@ -4961,7 +4961,7 @@ const TvChart = {
       tpNum: tp2Num ?? tp1Num,
       entryText: found.entry,
       slText: found.sl,
-      tp1Text: Number.isFinite(tp1Num) ? formatPriceValue(tp1Num, found.symbol) : found.tp,
+      tp1Text: Number.isFinite(tp1Num) ? formatPriceValue(tp1Num, found.symbol) : "--",
       tp2Text: Number.isFinite(tp2Num) ? formatPriceValue(tp2Num, found.symbol) : "--",
       tpText: Number.isFinite(tp2Num) ? formatPriceValue(tp2Num, found.symbol) : found.tp,
       createdRaw: found.createdRaw,
@@ -5003,7 +5003,7 @@ const TvChart = {
       this.monitoredTrade = null;
     } else {
       const isBuy = String(stillActive.direction || "").toUpperCase().includes("BUY") || String(stillActive.direction || "").toUpperCase() === "LONG";
-      const tp1Num = Number.isFinite(stillActive.tp1Num) ? stillActive.tp1Num : stillActive.tpNum;
+      const tp1Num = Number.isFinite(stillActive.tp1Num) ? stillActive.tp1Num : null;
       const tp2Num = Number.isFinite(stillActive.tp2Num)
         ? stillActive.tp2Num
         : extractNumericLevel(null, stillActive.entryNum, isBuy, tp1Num, 2);
@@ -5014,7 +5014,7 @@ const TvChart = {
       this.monitoredTrade.tpNum = tp2Num ?? tp1Num;
       this.monitoredTrade.entryText = stillActive.entry;
       this.monitoredTrade.slText = stillActive.sl;
-      this.monitoredTrade.tp1Text = Number.isFinite(tp1Num) ? formatPriceValue(tp1Num, stillActive.symbol) : stillActive.tp;
+      this.monitoredTrade.tp1Text = Number.isFinite(tp1Num) ? formatPriceValue(tp1Num, stillActive.symbol) : "--";
       this.monitoredTrade.tp2Text = Number.isFinite(tp2Num) ? formatPriceValue(tp2Num, stillActive.symbol) : "--";
       this.monitoredTrade.tpText = Number.isFinite(tp2Num) ? formatPriceValue(tp2Num, stillActive.symbol) : stillActive.tp;
     }
@@ -5773,7 +5773,7 @@ const TvChart = {
       activeCrtForSymbol.forEach((s, idx) => {
         if (this.monitoredTrade && String(this.monitoredTrade.id) === String(s.id)) return;
         const buyFlag = isBuyFallback(s.direction);
-        const tp1Val = Number.isFinite(s.tp1Num) ? s.tp1Num : (Number.isFinite(s.tpNum) ? s.tpNum : null);
+        const tp1Val = Number.isFinite(s.tp1Num) ? s.tp1Num : null;
         const tp2Val = Number.isFinite(s.tp2Num) ? s.tp2Num : (Number.isFinite(s.tpNum) ? s.tpNum : null);
         const yOff = idx * 14;
         if (Number.isFinite(s.entryNum)) {
