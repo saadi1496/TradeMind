@@ -8182,6 +8182,63 @@ const TradeMindApp = {
   }
 };
 
+
+/* TRADEMIND_CRT_ONLY_DATA_LOCK_V1 */
+(function applyCrtOnlyDataLock() {
+  const symbols = new Set(["XAUUSD", "XAGUSD", "EURUSD"]);
+  const timeframes = new Set(["15M", "1H", "4H"]);
+
+  const validCrt = (r) => {
+    if (!r || typeof r !== "object") return false;
+    if (typeof isCrtSignalRecord === "function" && !isCrtSignalRecord(r, true)) return false;
+    const symbol = String(r.symbol || r.market || r.pair || "").toUpperCase();
+    const tf = normalizeTimeframeCode(r.tf || r.timeframe || r.interval || "");
+    return symbols.has(symbol) && timeframes.has(tf);
+  };
+
+  const apply = () => {
+    TradeMindConfig.supportedTimeframes = ["15M", "1H", "4H"];
+
+    TradeMindState.activeSignals = (TradeMindState.activeSignals || [])
+      .filter(validCrt).filter(isSignalActiveStatus);
+
+    TradeMindState.historySignals = (TradeMindState.historySignals || [])
+      .filter(validCrt).filter(s => !isSignalActiveStatus(s));
+
+    TradeMindState.pendingLimits = [];
+    TradeMindState.historyLimits = [];
+
+    const closed = TradeMindState.historySignals.filter(s =>
+      ["TP WIN", "SL LOSS"].includes(CalendarHistoryEngine.classifyOutcome(s))
+    );
+    const wins = closed.filter(s =>
+      CalendarHistoryEngine.classifyOutcome(s) === "TP WIN"
+    ).length;
+
+    TradeMindState.performance = {
+      total: TradeMindState.activeSignals.length + closed.length,
+      wins,
+      losses: closed.length - wins,
+      active: TradeMindState.activeSignals.length,
+      closed: closed.length,
+      win_rate: closed.length ? Number((wins / closed.length * 100).toFixed(2)) : 0,
+      source: "CRT"
+    };
+  };
+
+  apply();
+  const originalRefresh = TradeMindApp.refreshAll.bind(TradeMindApp);
+
+  TradeMindApp.refreshAll = async function(force = false) {
+    await originalRefresh(force);
+    apply();
+    HomeEngine.render();
+    SignalsEngine.render();
+    LimitsEngine.render();
+    PerformanceEngine.render();
+  };
+})();
+
 document.addEventListener("DOMContentLoaded", () => {
   TradeMindApp.init();
 });
