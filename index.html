@@ -5422,6 +5422,10 @@ const TvChart = {
           if (activeView && activeView.id === "view-charts") {
             this.loadCandles(false, false);
           }
+          if (activeView &&
+              (activeView.id === "view-charts" || activeView.id === "view-signals")) {
+            TradeMindApp.refreshActiveCrtSignals();
+          }
         }
       }, 4000);
     }
@@ -7862,6 +7866,46 @@ const TradeMindRouter = {
 /* MAIN APP CONTROLLER */
 const TradeMindApp = {
   hasCompletedInitialSync: false,
+  _crtSignalRefreshPromise: null,
+  _lastCrtSignalPollAt: 0,
+
+  async refreshActiveCrtSignals() {
+    if (this._crtSignalRefreshPromise) return this._crtSignalRefreshPromise;
+    if (Date.now() - this._lastCrtSignalPollAt < 15000) return;
+    this._lastCrtSignalPollAt = Date.now();
+
+    const task = (async () => {
+      try {
+        const res = await TradeMindApi.getActiveSignals();
+        const rows = Array.isArray(res) ? res :
+          (Array.isArray(res.signals) ? res.signals :
+          (Array.isArray(res.data) ? res.data : []));
+        TradeMindState.activeSignals = rows
+          .filter(r => isCrtSignalRecord(r))
+          .map(r => normalizeSignalRecord(r, "ACTIVE"))
+          .filter(s => !isUnsupportedCrtTimeframe(s.tf) && isSignalActiveStatus(s));
+
+        const activeView = document.querySelector(".tm-view.active");
+        if (activeView && activeView.id === "view-charts" &&
+            typeof TvChart !== "undefined") {
+          TvChart.render();
+        }
+        if (activeView && activeView.id === "view-signals" &&
+            typeof SignalsEngine !== "undefined") {
+          SignalsEngine.render();
+        }
+      } catch (err) {
+        if (err && err.status === 401) TradeMindState.authRequired = true;
+      }
+    })();
+
+    this._crtSignalRefreshPromise = task;
+    try {
+      await task;
+    } finally {
+      this._crtSignalRefreshPromise = null;
+    }
+  },
 
   async refreshAll(force = false) {
     if (!force && TradeMindState.inFlight.refreshAll) {
