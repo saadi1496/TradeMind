@@ -5887,7 +5887,7 @@ const TvChart = {
 
     const minRightOffset = -Math.max(80, Math.round(plotW * 0.55));
     const maxRightOffset = Math.max(120, Math.round(plotW * 0.75));
-    this.rightOffset = Math.min(maxRightOffset, Math.max(minRightOffset, this.drag.origOffset + dx));
+    this.rightOffset = Math.min(maxRightOffset, Math.max(minRightOffset, this.drag.origOffset - dx));
 
     if (this.drag.boundsAtStart) {
       const span = Math.max(0.0001, this.drag.boundsAtStart.max - this.drag.boundsAtStart.min);
