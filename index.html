@@ -7449,7 +7449,7 @@ const PerformanceEngine = {
       CalendarHistoryEngine.classifyOutcome(s) === "TP WIN").length;
     const losses = filteredHist.filter(s =>
       CalendarHistoryEngine.classifyOutcome(s) === "SL LOSS").length;
-    const closed = filteredHist.length;
+    const closed = wins + losses;
     const active = activeCrt.length;
     const total = closed + active;
     const winRate = closed > 0 ? `${Math.round((wins / closed) * 100)}%` : "0%";
