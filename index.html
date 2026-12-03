@@ -5423,7 +5423,7 @@ const TvChart = {
             this.loadCandles(false, false);
           }
           if (activeView &&
-              (activeView.id === "view-charts" || activeView.id === "view-signals")) {
+              ["view-home", "view-charts", "view-signals"].includes(activeView.id)) {
             TradeMindApp.refreshActiveCrtSignals();
           }
         }
@@ -7903,6 +7903,10 @@ const TradeMindApp = {
         if (activeView && activeView.id === "view-signals" &&
             typeof SignalsEngine !== "undefined") {
           SignalsEngine.render();
+        }
+        if (activeView && activeView.id === "view-home" &&
+            typeof HomeEngine !== "undefined") {
+          HomeEngine.render();
         }
         if (activeView && activeView.id === "view-performance" &&
             typeof PerformanceEngine !== "undefined") {
