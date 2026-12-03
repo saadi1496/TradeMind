@@ -5423,7 +5423,7 @@ const TvChart = {
             this.loadCandles(false, false);
           }
           if (activeView &&
-              ["view-home", "view-charts", "view-signals"].includes(activeView.id)) {
+              ["view-home", "view-charts", "view-signals", "view-performance"].includes(activeView.id)) {
             TradeMindApp.refreshActiveCrtSignals();
           }
         }
@@ -7416,7 +7416,9 @@ const PerformanceEngine = {
     const perf = TradeMindState.performance;
     const histEl = document.getElementById("perfHistoryContainer");
 
-    if (!TradeMindState.backendOnline && !perf) {
+    if (!TradeMindState.backendOnline &&
+        !(TradeMindState.historySignals || []).length &&
+        !(TradeMindState.activeSignals || []).length) {
       document.getElementById("perfTotalCount").textContent = "--";
       document.getElementById("perfWinRate").textContent = "--";
       document.getElementById("perfWinActiveCount").textContent = "--";
@@ -7439,21 +7441,23 @@ const PerformanceEngine = {
       return;
     }
 
-    const total = perf && perf.total !== undefined ? perf.total : "--";
-    const winRate = perf && perf.win_rate !== undefined && perf.win_rate !== null
-      ? (typeof perf.win_rate === "number" ? `${perf.win_rate}%` : String(perf.win_rate))
-      : "--";
-    const wins = perf && perf.wins !== undefined ? perf.wins : 0;
-    const active = perf && perf.active !== undefined ? perf.active : TradeMindState.activeSignals.length;
-    const losses = perf && perf.losses !== undefined ? perf.losses : 0;
-    const closed = perf && perf.closed !== undefined ? perf.closed : TradeMindState.historySignals.length;
+    const filteredHist = (TradeMindState.historySignals || [])
+      .filter(s => !isUnsupportedCrtTimeframe(s.tf));
+    const activeCrt = (TradeMindState.activeSignals || [])
+      .filter(s => !isUnsupportedCrtTimeframe(s.tf));
+    const wins = filteredHist.filter(s =>
+      CalendarHistoryEngine.classifyOutcome(s) === "TP WIN").length;
+    const losses = filteredHist.filter(s =>
+      CalendarHistoryEngine.classifyOutcome(s) === "SL LOSS").length;
+    const closed = filteredHist.length;
+    const active = activeCrt.length;
+    const total = closed + active;
+    const winRate = closed > 0 ? `${Math.round((wins / closed) * 100)}%` : "0%";
 
     document.getElementById("perfTotalCount").textContent = String(total);
-    document.getElementById("perfWinRate").textContent = String(winRate);
+    document.getElementById("perfWinRate").textContent = winRate;
     document.getElementById("perfWinActiveCount").textContent = `${wins} / ${active}`;
     document.getElementById("perfLossClosedCount").textContent = `${losses} / ${closed}`;
-
-    const filteredHist = (TradeMindState.historySignals || []).filter(s => !isUnsupportedCrtTimeframe(s.tf));
 
     if (!filteredHist.length) {
       histEl.innerHTML = `<div class="tm-empty">No closed CRT signals recorded yet.</div>`;
