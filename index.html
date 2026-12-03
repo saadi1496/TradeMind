@@ -2047,15 +2047,30 @@ function normalizeTimeframeCode(tfVal) {
   return clean;
 }
 
+function getCrtSignalPayload(rec) {
+  if (!rec || typeof rec !== "object") return {};
+  if (rec.signal && typeof rec.signal === "object") return rec.signal;
+  const raw = rec.signal_json ?? rec.signal_data ?? rec.payload ?? rec.signal;
+  if (raw && typeof raw === "object") return raw;
+  if (typeof raw === "string" && raw.trim()) {
+    try {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === "object") return parsed;
+    } catch (_) {}
+  }
+  return rec;
+}
+
 function isCrtSignalRecord(rec) {
   if (!rec || typeof rec !== "object") return false;
-  const sig = (rec.signal && typeof rec.signal === "object") ? rec.signal : rec;
+  const sig = getCrtSignalPayload(rec);
   const explicitFlag = rec.is_crt ?? sig.is_crt ?? rec.crt ?? sig.crt ?? null;
   if (explicitFlag === false) return false;
   if (explicitFlag === true) return true;
 
   const haystack = [
     rec.strategy, sig.strategy,
+    rec.strategy_version, sig.strategy_version,
     rec.signal_type, sig.signal_type,
     rec.engine, sig.engine,
     rec.model, sig.model,
@@ -3283,13 +3298,17 @@ function normalizeMarketList(rawMarkets) {
 }
 
 function normalizeSignalRecord(rec, fallbackStatus) {
-  const sig = (rec && typeof rec.signal === "object" && rec.signal !== null) ? rec.signal : rec || {};
+  const sig = getCrtSignalPayload(rec);
   const symbol = String(sig.symbol || rec.symbol || "--").toUpperCase();
   const tf = normalizeTimeframeCode(sig.timeframe || sig.tf || rec.timeframe || rec.tf || "--");
   const direction = String(sig.direction || sig.side || rec.direction || "--").toUpperCase();
   const isBuy = direction.includes("BUY") || direction === "LONG";
   const status = String(rec.status || sig.status || fallbackStatus || "--").toUpperCase();
-  const rawOutcome = String(rec.outcome || sig.outcome || rec.result || sig.result || "").toUpperCase();
+  const rawOutcome = String(
+    rec.outcome || sig.outcome || rec.result || sig.result ||
+    (status === "TP2_HIT" ? "TP WIN" :
+      (status === "SL_HIT" || status === "SL_HIT_AFTER_TP1" ? "SL LOSS" : ""))
+  ).toUpperCase();
 
   const createdRaw =
     rec.created_at_pkt ?? sig.created_at_pkt ??
@@ -3435,7 +3454,7 @@ function normalizeLimitOrder(ord, fallbackStatus) {
 
 function isSignalActiveStatus(s) {
   const st = String(s && s.status || "").toUpperCase();
-  return st === "ACTIVE" || st === "OPEN" || st === "RUNNING";
+  return st === "ACTIVE" || st === "OPEN" || st === "RUNNING" || st === "TP1_HIT";
 }
 
 function renderSignalCard(s) {
@@ -7854,7 +7873,6 @@ const TradeMindApp = {
 
       try {
         await TradeMindApi.getHealth();
-        anySucceeded = true;
       } catch (err) {
         captureErr(err);
       }
@@ -7908,7 +7926,7 @@ const TradeMindApp = {
         TradeMindState.historySignals = rawHist
           .filter(r => isCrtSignalRecord(r))
           .map(r => normalizeSignalRecord(r, "CLOSED"))
-          .filter(s => !isUnsupportedCrtTimeframe(s.tf));
+          .filter(s => !isUnsupportedCrtTimeframe(s.tf) && !isSignalActiveStatus(s));
         anySucceeded = true;
       } catch (err) {
         captureErr(err);
