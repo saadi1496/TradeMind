@@ -3342,11 +3342,11 @@ function normalizeSignalRecord(rec, fallbackStatus) {
     ? Number(rawTpPrimary)
     : null;
 
-  const rawTp1 = sig.tp1 ?? rec.tp1 ?? sig.take_profit_1 ?? rec.take_profit_1 ?? rawTpPrimary;
-  const tp1Num = extractNumericLevel(rawTp1, entryNum, isBuy, tpNum, 1);
+  const rawTp1 = sig.tp1 ?? rec.tp1 ?? sig.take_profit_1 ?? rec.take_profit_1 ?? null;
+  const tp1Num = extractNumericLevel(rawTp1, entryNum, isBuy, null, 1);
 
-  const rawTp2 = sig.tp2 ?? rec.tp2 ?? sig.take_profit_2 ?? rec.take_profit_2 ?? null;
-  const tp2Num = extractNumericLevel(rawTp2, entryNum, isBuy, tpNum, 2);
+  const rawTp2 = sig.tp2 ?? rec.tp2 ?? sig.take_profit_2 ?? rec.take_profit_2 ?? rawTpPrimary;
+  const tp2Num = extractNumericLevel(rawTp2, entryNum, isBuy, null, 2);
 
   return {
     id: String(rec.id ?? rec.signal_id ?? `${symbol}-${tf}-${createdRaw || ""}`),
