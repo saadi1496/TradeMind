@@ -1267,7 +1267,6 @@
     </div>
 
     <div id="chartTimeframeStrip" class="tm-chip-strip" style="margin-bottom:6px;">
-      <button class="tm-chip" data-tf="5M" onclick="TvChart.setTimeframe('5M')">5M</button>
       <button class="tm-chip active" data-tf="15M" onclick="TvChart.setTimeframe('15M')">15M</button>
       <button class="tm-chip" data-tf="1H" onclick="TvChart.setTimeframe('1H')">1H</button>
       <button class="tm-chip" data-tf="4H" onclick="TvChart.setTimeframe('4H')">4H</button>
@@ -1333,7 +1332,6 @@
 
       <div class="tm-chip-strip" id="signalsTfStrip">
         <button class="tm-chip active" data-val="ALL" onclick="SignalsEngine.setTimeframe('ALL')">All TF</button>
-        <button class="tm-chip" data-val="5M" onclick="SignalsEngine.setTimeframe('5M')">5M</button>
         <button class="tm-chip" data-val="15M" onclick="SignalsEngine.setTimeframe('15M')">15M</button>
         <button class="tm-chip" data-val="1H" onclick="SignalsEngine.setTimeframe('1H')">1H</button>
         <button class="tm-chip" data-val="4H" onclick="SignalsEngine.setTimeframe('4H')">4H</button>
@@ -1414,7 +1412,6 @@
 
     <div class="tm-chip-strip" id="limitsTfStrip">
       <button class="tm-chip active" data-val="ALL" onclick="LimitsEngine.setTimeframe('ALL')">All TF</button>
-      <button class="tm-chip" data-val="5M" onclick="LimitsEngine.setTimeframe('5M')">5M</button>
       <button class="tm-chip" data-val="15M" onclick="LimitsEngine.setTimeframe('15M')">15M</button>
       <button class="tm-chip" data-val="1H" onclick="LimitsEngine.setTimeframe('1H')">1H</button>
       <button class="tm-chip" data-val="4H" onclick="LimitsEngine.setTimeframe('4H')">4H</button>
@@ -1903,7 +1900,6 @@
 
       <div class="tm-metric-label" style="margin-bottom:8px;">Default Timeframe</div>
       <div id="prefTfStrip" class="tm-chip-strip">
-        <button class="tm-chip" data-tf="5M" onclick="PreferencesEngine.setTimeframe('5M')">5M</button>
         <button class="tm-chip active" data-tf="15M" onclick="PreferencesEngine.setTimeframe('15M')">15M</button>
         <button class="tm-chip" data-tf="1H" onclick="PreferencesEngine.setTimeframe('1H')">1H</button>
         <button class="tm-chip" data-tf="4H" onclick="PreferencesEngine.setTimeframe('4H')">4H</button>
@@ -2015,7 +2011,7 @@ const TradeMindConfig = {
   apiBaseUrl: BACKEND_BASE_URL,
   timezone: "Asia/Karachi",
   supportedMarkets: ["XAUUSD", "XAGUSD", "EURUSD"],
-  supportedTimeframes: ["5M", "15M", "1H", "4H"],
+  supportedTimeframes: ["15M", "1H", "4H"],
   requestTimeoutMs: 8000
 };
 
@@ -2034,9 +2030,9 @@ const TradeMindState = {
   inFlight: {}
 };
 
-function isExcludedOneMinuteTf(tfVal) {
-  const clean = String(tfVal || "").trim().toUpperCase();
-  return clean === "1M" || clean === "M1" || clean === "1MIN" || clean === "1MINUTE";
+function isUnsupportedCrtTimeframe(tfVal) {
+  const clean = normalizeTimeframeCode(tfVal);
+  return clean === "1M" || clean === "5M";
 }
 
 function normalizeTimeframeCode(tfVal) {
@@ -2294,7 +2290,7 @@ function evaluateSignalQuality(sig) {
   }
 
   const tfUpper = normalizeTimeframeCode(sig.tf);
-  const hasValidTf = TradeMindConfig.supportedTimeframes.includes(tfUpper) && !isExcludedOneMinuteTf(tfUpper);
+  const hasValidTf = TradeMindConfig.supportedTimeframes.includes(tfUpper) && !isUnsupportedCrtTimeframe(tfUpper);
   const hasTfConfirmation = Boolean(sig.confirmationTimeframes && String(sig.confirmationTimeframes).trim());
 
   let tfCheck = { status: "Pending", detail: null };
@@ -2510,10 +2506,10 @@ const TradeMindApi = {
     return this.request("/market/candles", query, 15000);
   },
   getActiveSignals() {
-    return this.request("/instant-signals/");
+    return this.request("/crt-signals/");
   },
   getSignalHistory() {
-    return this.request("/instant-signals/history");
+    return this.request("/crt-signals/history");
   },
   getSignalPerformance() {
     return this.request("/instant-signals/performance");
@@ -3362,7 +3358,7 @@ function normalizeSignalRecord(rec, fallbackStatus) {
     rawTrend: sig.trend || rec.trend || sig.trend_bias || rec.trend_bias || null,
     rawStructure: sig.market_structure || rec.market_structure || sig.structure || rec.structure || null,
     confirmationTimeframes: Array.isArray(sig.confirmation_timeframes)
-      ? sig.confirmation_timeframes.filter(t => !isExcludedOneMinuteTf(t)).join(", ")
+      ? sig.confirmation_timeframes.filter(t => !isUnsupportedCrtTimeframe(t)).join(", ")
       : ""
   };
 }
@@ -3796,7 +3792,7 @@ const AdvancedAnalyticsEngine = {
     const cutoffMs = cutoffDays ? (nowMs - cutoffDays * 86400000) : null;
 
     return (TradeMindState.historySignals || []).filter(s => {
-      if (isExcludedOneMinuteTf(s.tf)) return false;
+      if (isUnsupportedCrtTimeframe(s.tf)) return false;
       const cls = CalendarHistoryEngine.classifyOutcome(s);
       if (cls !== "TP WIN" && cls !== "SL LOSS") return false;
       const tsRaw = s.completedRaw || s.completedPkt || null;
@@ -3988,7 +3984,7 @@ const DailyRiskMonitor = {
   render() {
     const todayIso = getPktDatePartsFromMs(Date.now()).iso;
     const completedToday = (TradeMindState.historySignals || []).filter(s => {
-      if (isExcludedOneMinuteTf(s.tf)) return false;
+      if (isUnsupportedCrtTimeframe(s.tf)) return false;
       const cls = CalendarHistoryEngine.classifyOutcome(s);
       if (cls !== "TP WIN" && cls !== "SL LOSS") return false;
       return toPktDateKey(s.completedRaw || s.completedPkt) === todayIso;
@@ -4076,7 +4072,7 @@ const ReportsExportEngine = {
     const weekCutoffMs = nowMs - 7 * 86400000;
 
     return (list || []).filter(item => {
-      if (isExcludedOneMinuteTf(item && item.tf)) return false;
+      if (isUnsupportedCrtTimeframe(item && item.tf)) return false;
       const raw = dateGetter(item);
       const ms = parseTimestampToUtcMs(raw);
       const iso = toPktDateKey(raw);
@@ -4114,7 +4110,7 @@ const ReportsExportEngine = {
 
   exportSignalsCsv() {
     const rows = (TradeMindState.historySignals || [])
-      .filter(s => !isExcludedOneMinuteTf(s.tf))
+      .filter(s => !isUnsupportedCrtTimeframe(s.tf))
       .map(s => [
         s.id,
         s.symbol,
@@ -4138,7 +4134,7 @@ const ReportsExportEngine = {
 
   exportLimitsCsv() {
     const combined = [...(TradeMindState.pendingLimits || []), ...(TradeMindState.historyLimits || [])]
-      .filter(o => !isExcludedOneMinuteTf(o.tf));
+      .filter(o => !isUnsupportedCrtTimeframe(o.tf));
     const seen = new Set();
     const unique = combined.filter(o => {
       if (!o || seen.has(String(o.id))) return false;
@@ -4545,14 +4541,14 @@ const SignalNotificationTracker = {
     };
 
     (TradeMindState.activeSignals || []).forEach(s => {
-      if (!s || !s.id || isExcludedOneMinuteTf(s.tf)) return;
+      if (!s || !s.id || isUnsupportedCrtTimeframe(s.tf)) return;
       const isBuy = s.direction.includes("BUY") || s.direction === "LONG";
       const evtKey = isBuy ? "new_buy_signal" : "new_sell_signal";
       markBaseline(`${evtKey}:${s.id}:${s.createdRaw || s.pktTime || ""}|${s.status || ""}`, evtKey);
     });
 
     (TradeMindState.historySignals || []).forEach(s => {
-      if (!s || !s.id || isExcludedOneMinuteTf(s.tf)) return;
+      if (!s || !s.id || isUnsupportedCrtTimeframe(s.tf)) return;
       const out = String(s.outcome || "").toUpperCase();
       const st = String(s.status || "").toUpperCase();
       if (out.includes("TP") || out === "WIN" || st === "TP HIT" || st === "TP_HIT") {
@@ -4566,12 +4562,12 @@ const SignalNotificationTracker = {
     });
 
     (TradeMindState.pendingLimits || []).forEach(o => {
-      if (!o || !o.id || isExcludedOneMinuteTf(o.tf)) return;
+      if (!o || !o.id || isUnsupportedCrtTimeframe(o.tf)) return;
       markBaseline(`limit_created:${o.id}:${o.createdRaw || o.createdPkt || ""}`, "limit_created");
     });
 
     (TradeMindState.historyLimits || []).forEach(o => {
-      if (!o || !o.id || isExcludedOneMinuteTf(o.tf)) return;
+      if (!o || !o.id || isUnsupportedCrtTimeframe(o.tf)) return;
       const st = String(o.status || "").toUpperCase();
       if (st.includes("TP")) {
         markBaseline(`limit_tp_hit:${o.id}:${o.completedRaw || o.completedPkt || ""}`, "limit_tp_hit");
@@ -4651,7 +4647,7 @@ const SignalNotificationTracker = {
     }
 
     (TradeMindState.activeSignals || []).forEach(s => {
-      if (!s || !s.id || isExcludedOneMinuteTf(s.tf)) return;
+      if (!s || !s.id || isUnsupportedCrtTimeframe(s.tf)) return;
       const isBuy = s.direction.includes("BUY") || s.direction === "LONG";
       const prefKey = isBuy ? "new_buy_signal" : "new_sell_signal";
       const createdPkt = s.createdRaw ? formatPktDateTime(s.createdRaw) : "--";
@@ -4670,7 +4666,7 @@ const SignalNotificationTracker = {
     });
 
     (TradeMindState.historySignals || []).forEach(s => {
-      if (!s || !s.id || isExcludedOneMinuteTf(s.tf)) return;
+      if (!s || !s.id || isUnsupportedCrtTimeframe(s.tf)) return;
       const out = String(s.outcome || "").toUpperCase();
       const st = String(s.status || "").toUpperCase();
       const doneStamp = s.completedRaw || s.completedPkt || "";
@@ -4717,7 +4713,7 @@ const SignalNotificationTracker = {
     });
 
     (TradeMindState.pendingLimits || []).forEach(o => {
-      if (!o || !o.id || isExcludedOneMinuteTf(o.tf)) return;
+      if (!o || !o.id || isUnsupportedCrtTimeframe(o.tf)) return;
       const cStamp = o.createdRaw || o.createdPkt || "";
       const cPkt = cStamp ? formatPktDateTime(cStamp) : "--";
       this.dispatchEvent({
@@ -4735,7 +4731,7 @@ const SignalNotificationTracker = {
     });
 
     (TradeMindState.historyLimits || []).forEach(o => {
-      if (!o || !o.id || isExcludedOneMinuteTf(o.tf)) return;
+      if (!o || !o.id || isUnsupportedCrtTimeframe(o.tf)) return;
       const st = String(o.status || "").toUpperCase();
       const actStamp = o.activatedRaw || o.activatedPkt || "";
       const doneStamp = o.completedRaw || o.completedPkt || "";
@@ -4797,7 +4793,7 @@ const SignalNotificationTracker = {
   },
 
   notifyNewSignal(s) {
-    if (!s || isExcludedOneMinuteTf(s.tf)) return;
+    if (!s || isUnsupportedCrtTimeframe(s.tf)) return;
     const isBuy = String(s.direction || "").includes("BUY") || s.direction === "LONG";
     const prefKey = isBuy ? "new_buy_signal" : "new_sell_signal";
     const createdShort = s.createdRaw ? formatPktShortDateTime(s.createdRaw) : "--";
@@ -4954,7 +4950,7 @@ const TvChart = {
     };
     this.symbol = found.symbol;
     const normTf = normalizeTimeframeCode(found.tf);
-    if (TradeMindConfig.supportedTimeframes.includes(normTf) && !isExcludedOneMinuteTf(normTf)) {
+    if (TradeMindConfig.supportedTimeframes.includes(normTf) && !isUnsupportedCrtTimeframe(normTf)) {
       this.timeframe = normTf;
     }
     if (Array.isArray(TradeMindState.markets)) {
@@ -5204,7 +5200,7 @@ const TvChart = {
 
   async loadCandles(force = false, fullReset = false) {
     const normalizedTf = normalizeTimeframeCode(this.timeframe);
-    if (isExcludedOneMinuteTf(normalizedTf) || !TradeMindConfig.supportedTimeframes.includes(normalizedTf)) {
+    if (isUnsupportedCrtTimeframe(normalizedTf) || !TradeMindConfig.supportedTimeframes.includes(normalizedTf)) {
       this.timeframe = "15M";
     } else {
       this.timeframe = normalizedTf;
@@ -5456,7 +5452,7 @@ const TvChart = {
 
   setTimeframe(tf) {
     const cleanTf = normalizeTimeframeCode(tf);
-    if (isExcludedOneMinuteTf(cleanTf) || !TradeMindConfig.supportedTimeframes.includes(cleanTf)) return;
+    if (isUnsupportedCrtTimeframe(cleanTf) || !TradeMindConfig.supportedTimeframes.includes(cleanTf)) return;
     this.timeframe = cleanTf;
     document.querySelectorAll("#chartTimeframeStrip .tm-chip").forEach(c => c.classList.toggle("active", normalizeTimeframeCode(c.dataset.tf) === cleanTf));
     this.draftTrendStart = null;
@@ -6087,7 +6083,7 @@ const SignalsEngine = {
 
   setTimeframe(tf) {
     const cleanTf = normalizeTimeframeCode(tf);
-    if (isExcludedOneMinuteTf(cleanTf)) return;
+    if (isUnsupportedCrtTimeframe(cleanTf)) return;
     this.timeframe = cleanTf;
     document.querySelectorAll("#signalsTfStrip .tm-chip").forEach(c => c.classList.toggle("active", normalizeTimeframeCode(c.dataset.val) === cleanTf));
     this.render();
@@ -6143,7 +6139,7 @@ const SignalsEngine = {
     }).format(new Date(Date.UTC(year, monthIdx, 1)));
 
     const filteredAll = (TradeMindState.historySignals || []).filter(s => {
-      if (isExcludedOneMinuteTf(s.tf)) return false;
+      if (isUnsupportedCrtTimeframe(s.tf)) return false;
       if (this.symbol !== "ALL" && s.symbol !== this.symbol) return false;
       if (this.timeframe !== "ALL" && normalizeTimeframeCode(s.tf) !== this.timeframe) return false;
       return true;
@@ -6240,7 +6236,7 @@ const SignalsEngine = {
     }
 
     const baseFiltered = rawList.filter(s => {
-      if (isExcludedOneMinuteTf(s.tf)) return false;
+      if (isUnsupportedCrtTimeframe(s.tf)) return false;
       if (this.symbol !== "ALL" && s.symbol !== this.symbol) return false;
       if (this.timeframe !== "ALL" && normalizeTimeframeCode(s.tf) !== this.timeframe) return false;
       return true;
@@ -6466,7 +6462,7 @@ const CrtResearchEngine = {
         }
         const data = await TradeMindApi.getBacktestHistory(params);
         const rows = this.extractRows(data)
-          .filter(r => !isExcludedOneMinuteTf(r && (r.timeframe || r.tf)))
+          .filter(r => !isUnsupportedCrtTimeframe(r && (r.timeframe || r.tf)))
           .map(r => this.normalizeRow(r))
           .filter(Boolean);
         this.backtestItems = rows;
@@ -6487,7 +6483,7 @@ const CrtResearchEngine = {
 
   getFilteredItems() {
     return (this.backtestItems || []).filter(item => {
-      if (isExcludedOneMinuteTf(item.tf)) return false;
+      if (isUnsupportedCrtTimeframe(item.tf)) return false;
       if (this.selectedSymbol !== "ALL" && item.symbol !== this.selectedSymbol) return false;
       if (this.selectedModel !== "ALL" && item.modelName !== this.selectedModel) return false;
       if (this.selectedView === "SHADOW" && item.isHistorical) return false;
@@ -6666,7 +6662,7 @@ const LimitsEngine = {
 
   setTimeframe(tf) {
     const cleanTf = normalizeTimeframeCode(tf);
-    if (isExcludedOneMinuteTf(cleanTf)) return;
+    if (isUnsupportedCrtTimeframe(cleanTf)) return;
     this.timeframe = cleanTf;
     document.querySelectorAll("#limitsTfStrip .tm-chip").forEach(c => c.classList.toggle("active", normalizeTimeframeCode(c.dataset.val) === cleanTf));
     this.render();
@@ -6867,7 +6863,7 @@ const LimitsEngine = {
     if (histToggleBtn) histToggleBtn.classList.toggle("active", this.historyCalOpen);
 
     const filterFn = o => {
-      if (isExcludedOneMinuteTf(o.tf)) return false;
+      if (isUnsupportedCrtTimeframe(o.tf)) return false;
       if (this.symbol !== "ALL" && o.symbol !== this.symbol) return false;
       if (this.timeframe !== "ALL" && normalizeTimeframeCode(o.tf) !== this.timeframe) return false;
       return true;
@@ -7134,7 +7130,7 @@ const CalendarHistoryEngine = {
     }).format(new Date(Date.UTC(year, monthIdx, 1)));
 
     const dayStats = new Map();
-    const completedSignals = (TradeMindState.historySignals || []).filter(s => !isExcludedOneMinuteTf(s.tf));
+    const completedSignals = (TradeMindState.historySignals || []).filter(s => !isUnsupportedCrtTimeframe(s.tf));
     completedSignals.forEach(s => {
       const key = this.getSignalCompletedDateKey(s);
       if (!key) return;
@@ -7246,7 +7242,7 @@ const CalendarHistoryEngine = {
     }).format(new Date(Date.UTC(year, monthIdx, 1)));
 
     const allLimitOrders = [...(TradeMindState.pendingLimits || []), ...(TradeMindState.historyLimits || [])]
-      .filter(o => !isExcludedOneMinuteTf(o.tf));
+      .filter(o => !isUnsupportedCrtTimeframe(o.tf));
     const seenIds = new Set();
     const uniqueLimits = allLimitOrders.filter(o => {
       if (!o || seenIds.has(String(o.id))) return false;
@@ -7419,7 +7415,7 @@ const PerformanceEngine = {
     document.getElementById("perfWinActiveCount").textContent = `${wins} / ${active}`;
     document.getElementById("perfLossClosedCount").textContent = `${losses} / ${closed}`;
 
-    const filteredHist = (TradeMindState.historySignals || []).filter(s => !isExcludedOneMinuteTf(s.tf));
+    const filteredHist = (TradeMindState.historySignals || []).filter(s => !isUnsupportedCrtTimeframe(s.tf));
 
     if (!filteredHist.length) {
       histEl.innerHTML = `<div class="tm-empty">No closed CRT signals recorded yet.</div>`;
@@ -7496,7 +7492,7 @@ const PreferencesEngine = {
         this.defaultMarket = p.defaultMarket;
       }
       const cleanDefaultTf = normalizeTimeframeCode(p.defaultTimeframe);
-      if (cleanDefaultTf && !isExcludedOneMinuteTf(cleanDefaultTf) && TradeMindConfig.supportedTimeframes.includes(cleanDefaultTf)) {
+      if (cleanDefaultTf && !isUnsupportedCrtTimeframe(cleanDefaultTf) && TradeMindConfig.supportedTimeframes.includes(cleanDefaultTf)) {
         this.defaultTimeframe = cleanDefaultTf;
       }
       if (typeof p.riskPct === "number" && !Number.isNaN(p.riskPct)) {
@@ -7635,7 +7631,7 @@ const PreferencesEngine = {
 
   setTimeframe(tf) {
     const cleanTf = normalizeTimeframeCode(tf);
-    if (isExcludedOneMinuteTf(cleanTf) || !TradeMindConfig.supportedTimeframes.includes(cleanTf)) return;
+    if (isUnsupportedCrtTimeframe(cleanTf) || !TradeMindConfig.supportedTimeframes.includes(cleanTf)) return;
     this.defaultTimeframe = cleanTf;
     this.save();
     this.syncUi();
@@ -7881,7 +7877,7 @@ const TradeMindApp = {
         const rawTfs = Array.isArray(tfRes) ? tfRes : (Array.isArray(tfRes.timeframes) ? tfRes.timeframes : []);
         const filteredTfs = rawTfs
           .map(t => normalizeTimeframeCode(typeof t === "string" ? t : (t.timeframe || t.tf || t.name || "")))
-          .filter(t => TradeMindConfig.supportedTimeframes.includes(t) && !isExcludedOneMinuteTf(t));
+          .filter(t => TradeMindConfig.supportedTimeframes.includes(t) && !isUnsupportedCrtTimeframe(t));
         if (filteredTfs.length) {
           TradeMindState.timeframes = filteredTfs;
         }
@@ -7896,7 +7892,7 @@ const TradeMindApp = {
         TradeMindState.activeSignals = rawAct
           .filter(r => isCrtSignalRecord(r))
           .map(r => normalizeSignalRecord(r, "ACTIVE"))
-          .filter(s => !isExcludedOneMinuteTf(s.tf) && isSignalActiveStatus(s));
+          .filter(s => !isUnsupportedCrtTimeframe(s.tf) && isSignalActiveStatus(s));
         anySucceeded = true;
       } catch (err) {
         captureErr(err);
@@ -7908,7 +7904,7 @@ const TradeMindApp = {
         TradeMindState.historySignals = rawHist
           .filter(r => isCrtSignalRecord(r))
           .map(r => normalizeSignalRecord(r, "CLOSED"))
-          .filter(s => !isExcludedOneMinuteTf(s.tf));
+          .filter(s => !isUnsupportedCrtTimeframe(s.tf));
         anySucceeded = true;
       } catch (err) {
         captureErr(err);
@@ -7919,7 +7915,7 @@ const TradeMindApp = {
         const rawPend = Array.isArray(pendLimRes) ? pendLimRes : (Array.isArray(pendLimRes.orders) ? pendLimRes.orders : (Array.isArray(pendLimRes.limits) ? pendLimRes.limits : (Array.isArray(pendLimRes.data) ? pendLimRes.data : [])));
         TradeMindState.pendingLimits = rawPend
           .map(o => normalizeLimitOrder(o, "PENDING"))
-          .filter(o => !isExcludedOneMinuteTf(o.tf));
+          .filter(o => !isUnsupportedCrtTimeframe(o.tf));
         anySucceeded = true;
       } catch (err) {
         captureErr(err);
@@ -7930,7 +7926,7 @@ const TradeMindApp = {
         const rawHistLim = Array.isArray(histLimRes) ? histLimRes : (Array.isArray(histLimRes.orders) ? histLimRes.orders : (Array.isArray(histLimRes.history) ? histLimRes.history : (Array.isArray(histLimRes.data) ? histLimRes.data : [])));
         TradeMindState.historyLimits = rawHistLim
           .map(o => normalizeLimitOrder(o, "CLOSED"))
-          .filter(o => !isExcludedOneMinuteTf(o.tf));
+          .filter(o => !isUnsupportedCrtTimeframe(o.tf));
         anySucceeded = true;
       } catch (err) {
         captureErr(err);
