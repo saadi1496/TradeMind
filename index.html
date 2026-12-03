@@ -5572,6 +5572,15 @@ const TvChart = {
       if (Number.isFinite(this.monitoredTrade.tp2Num)) priceSamples.push(this.monitoredTrade.tp2Num);
       if (Number.isFinite(this.monitoredTrade.tpNum)) priceSamples.push(this.monitoredTrade.tpNum);
     }
+    (TradeMindState.activeSignals || []).forEach(signal => {
+      if (!signal ||
+          String(signal.symbol || "").toUpperCase() !== this.symbol ||
+          normalizeTimeframeCode(signal.tf) !== normalizeTimeframeCode(this.timeframe) ||
+          !isSignalActiveStatus(signal)) return;
+      ["entryNum", "slNum", "tp1Num", "tp2Num", "tpNum"].forEach(key => {
+        if (Number.isFinite(signal[key])) priceSamples.push(signal[key]);
+      });
+    });
     const rawMin = Math.min(...priceSamples);
     const rawMax = Math.max(...priceSamples);
     const baseMid = (rawMin + rawMax) / 2;
