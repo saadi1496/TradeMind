@@ -7885,6 +7885,16 @@ const TradeMindApp = {
           .map(r => normalizeSignalRecord(r, "ACTIVE"))
           .filter(s => !isUnsupportedCrtTimeframe(s.tf) && isSignalActiveStatus(s));
 
+        const histRes = await TradeMindApi.getSignalHistory();
+        const histRows = Array.isArray(histRes) ? histRes :
+          (Array.isArray(histRes.signals) ? histRes.signals :
+          (Array.isArray(histRes.history) ? histRes.history :
+          (Array.isArray(histRes.data) ? histRes.data : [])));
+        TradeMindState.historySignals = histRows
+          .filter(r => isCrtSignalRecord(r))
+          .map(r => normalizeSignalRecord(r, "CLOSED"))
+          .filter(s => !isUnsupportedCrtTimeframe(s.tf) && !isSignalActiveStatus(s));
+
         const activeView = document.querySelector(".tm-view.active");
         if (activeView && activeView.id === "view-charts" &&
             typeof TvChart !== "undefined") {
@@ -7893,6 +7903,10 @@ const TradeMindApp = {
         if (activeView && activeView.id === "view-signals" &&
             typeof SignalsEngine !== "undefined") {
           SignalsEngine.render();
+        }
+        if (activeView && activeView.id === "view-performance" &&
+            typeof PerformanceEngine !== "undefined") {
+          PerformanceEngine.render();
         }
       } catch (err) {
         if (err && err.status === 401) TradeMindState.authRequired = true;
