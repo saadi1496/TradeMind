@@ -6013,9 +6013,13 @@ const TvChart = {
     });
 
     const finishPointer = (e) => {
+      const wasPinching = this.pinch.active;
       this.activePointers.delete(e.pointerId);
       if (this.activePointers.size < 2) {
         this.pinch.active = false;
+      }
+      if (wasPinching) {
+        this.savePreferences();
       }
       if (this.drag.active) {
         const wasTap = !this.drag.moved && this.drag.mode === "pan";
