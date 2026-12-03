@@ -7887,6 +7887,9 @@ const TradeMindApp = {
     this._lastCrtSignalPollAt = Date.now();
 
     const task = (async () => {
+      let activeUpdated = false;
+      let historyUpdated = false;
+
       try {
         const res = await TradeMindApi.getActiveSignals();
         const rows = Array.isArray(res) ? res :
@@ -7896,7 +7899,12 @@ const TradeMindApp = {
           .filter(r => isCrtSignalRecord(r))
           .map(r => normalizeSignalRecord(r, "ACTIVE"))
           .filter(s => !isUnsupportedCrtTimeframe(s.tf) && isSignalActiveStatus(s));
+        activeUpdated = true;
+      } catch (err) {
+        if (err && err.status === 401) TradeMindState.authRequired = true;
+      }
 
+      try {
         const histRes = await TradeMindApi.getSignalHistory();
         const histRows = Array.isArray(histRes) ? histRes :
           (Array.isArray(histRes.signals) ? histRes.signals :
@@ -7906,7 +7914,12 @@ const TradeMindApp = {
           .filter(r => isCrtSignalRecord(r))
           .map(r => normalizeSignalRecord(r, "CLOSED"))
           .filter(s => !isUnsupportedCrtTimeframe(s.tf) && !isSignalActiveStatus(s));
+        historyUpdated = true;
+      } catch (err) {
+        if (err && err.status === 401) TradeMindState.authRequired = true;
+      }
 
+      if (activeUpdated || historyUpdated) {
         const activeView = document.querySelector(".tm-view.active");
         if (activeView && activeView.id === "view-charts" &&
             typeof TvChart !== "undefined") {
@@ -7924,8 +7937,6 @@ const TradeMindApp = {
             typeof PerformanceEngine !== "undefined") {
           PerformanceEngine.render();
         }
-      } catch (err) {
-        if (err && err.status === 401) TradeMindState.authRequired = true;
       }
     })();
 
