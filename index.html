@@ -5732,7 +5732,10 @@ const TvChart = {
     }
 
     const activeCrtForSymbol = (TradeMindState.activeSignals || []).filter(
-      s => s && String(s.symbol || "").toUpperCase() === this.symbol && isSignalActiveStatus(s)
+      s => s &&
+        String(s.symbol || "").toUpperCase() === this.symbol &&
+        normalizeTimeframeCode(s.tf) === normalizeTimeframeCode(this.timeframe) &&
+        isSignalActiveStatus(s)
     );
     if (activeCrtForSymbol.length) {
       const isBuyFallback = (dir) => {
@@ -5920,6 +5923,7 @@ const TvChart = {
     const getTouchDist = (t1, t2) => Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
 
     canvas.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
       this.activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
       try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
 
@@ -7932,13 +7936,26 @@ const TradeMindApp = {
         captureErr(err);
       }
 
-      try {
-        const perfRes = await TradeMindApi.getSignalPerformance();
-        TradeMindState.performance = (perfRes && typeof perfRes.performance === "object") ? perfRes.performance : perfRes;
-        anySucceeded = true;
-      } catch (err) {
-        captureErr(err);
-      }
+      const crtClosed = TradeMindState.historySignals || [];
+      const crtActive = TradeMindState.activeSignals || [];
+      const crtWins = crtClosed.filter(
+        s => CalendarHistoryEngine.classifyOutcome(s) === "TP WIN"
+      ).length;
+      const crtLosses = crtClosed.filter(
+        s => CalendarHistoryEngine.classifyOutcome(s) === "SL LOSS"
+      ).length;
+      const crtTotal = crtClosed.length + crtActive.length;
+      TradeMindState.performance = {
+        total: crtTotal,
+        wins: crtWins,
+        losses: crtLosses,
+        active: crtActive.length,
+        closed: crtClosed.length,
+        win_rate: crtClosed.length
+          ? Number(((crtWins / crtClosed.length) * 100).toFixed(2))
+          : 0,
+        source: "CRT"
+      };
 
       if (anySucceeded) {
         TradeMindState.backendOnline = true;
